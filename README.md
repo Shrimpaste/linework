@@ -20,6 +20,18 @@ npm.cmd run dev -- --port 5173 --strictPort
 
 页眉色样可切换 Clay、Pine 和 Indigo。用 `?ink=clay#studio` 这样的地址分享指定配色。Line boil 可暂停或选取 2、4、6、8、12、16 fps。启用系统的“减少动态效果”后，页面默认停止重描并取消界面过渡。
 
+## 组件款式
+
+![放射、圆环、墨点、波线、轨道和像素六款 Loader](docs/loaders.gif)
+
+[Loader](http://127.0.0.1:5173/?ink=clay#components/loader) 图版底部有六幅小图。点击切换，或用 Tab 聚焦后按左右方向键选择。
+
+点中央图形暂停或继续。左右拖动图形，或在图形上按左右方向键，逐帧检查笔画。点图版下方的 **Loader** 可调整全站帧率、复制当前款式的 React 示例，或按当前配色和帧率下载完整动画 SVG。
+
+Button、Switch、Slider、Favorite、Progress 各有三款。切换款式保留当前值。也可以在 Source 控制台用 `preview loader orbit` 预览轨道，或用 `open slider ruler` 打开刻度尺的示例代码。
+
+![按钮、开关、滑杆的三种画法与交互](docs/controls.gif)
+
 ## Studio
 
 在 Pencil、Orbit、Ridge 和空白画布间切换。每张画独立保留最多 80 个历史状态。切换站内页面会保留编辑，刷新或关掉标签页会重置画布。需要留存时，请先用 **Export SVG** 导出。
@@ -41,9 +53,10 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
-- `dist/Linework.html` 可直接双击离线打开，包含字体、代码高亮和可下载的组件包。
+- `dist/Linework.html` 可直接双击离线打开，包含字体、代码高亮和可下载的组件包。About 页的 **animated SVGs** 可下载六款 Loader 合集。
 - `dist/index.html` 与 `dist/assets` 用于静态站点。部署时保留同目录中的 ZIP、图标和 `notices.txt`。
-- `dist/linework.zip` 是独立的 React 和 TypeScript 起步工程，含 `src/kit`、18 份示例及一个展示三个控件的入口。解压后进 `linework` 文件夹，运行 `npm.cmd install` 和 `npm.cmd run dev`。单独接入组件的方式见[套件说明](src/kit/README.md)。
+- `dist/linework.zip` 是独立的 React 和 TypeScript 起步工程。18 个组件的默认示例在 `src/examples`，另 15 个款式在 `src/variants`。解压后进 `linework` 文件夹，运行 `npm.cmd install` 和 `npm.cmd run dev`。单独接入组件的方式见[套件说明](src/kit/README.md)。
+- `dist/linework-loaders.zip` 含六个独立动画 SVG，采用 Clay 配色，默认每秒八帧。可以直接作为图片使用，启用“减少动态效果”时仅显示第一帧。
 - 完整示例网站的画板在 `src/studio`，源码浏览器在 `src/source`，原始插画路径在 `src/studies.ts`。运行时依赖与字体许可保存在 `dist/notices.txt`，离线版内嵌了同一份说明。
 
 ## 验证

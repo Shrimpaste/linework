@@ -1,25 +1,33 @@
 import { useId, useState } from 'react'
 import { Picker } from './Picker'
-import { Ink, Paper, Sketch, useReducedMotion } from './Ink'
-import { oval, smoothPath } from './pen'
-import type { Point } from './pen'
+import { Ink, Paper, Sketch, useInkFrames } from './Ink'
+import { oval } from './pen'
+import { loaderFrames } from './loading'
+import type { Variant } from './variants'
 
 const cream = 'var(--lw-paper, #faf9f5)'
 const accent = 'var(--lw-accent, #cc6040)'
 const heart = 'M53 84C43 76 9 54 9 31C9 8 40 2 52 27C66 -1 97 11 96 34C94 53 68 76 53 84Z'
+const bookmark = 'M25 8Q54 6 81 8L80 88L53 67L25 87Z'
+const favoriteStar = 'M53 5L66 34L98 36L74 57L80 88L53 72L25 88L31 57L8 35L40 33Z'
 
 export function Heart({
   checked,
   onChange,
   label = 'Favorite',
+  variant = 'heart',
 }: {
   checked: boolean
   onChange: (checked: boolean) => void
   label?: string
+  variant?: Variant<'Heart'>
 }) {
+  const d = { heart, bookmark, star: favoriteStar }[variant]
+  const fill = variant === 'star' ? '#efa94f' : accent
   return (
     <button
       className="lw lw-heart"
+      data-variant={variant}
       type="button"
       aria-label={label}
       aria-pressed={checked}
@@ -27,14 +35,28 @@ export function Heart({
     >
       <Sketch viewBox="0 0 106 96">
         <g className="lw-heart-shape">
-          <Paper d={heart} color={checked ? accent : cream} width={4} seed={17} />
-          <Ink d={heart} width={4.25} seed={17} />
-          <Ink
-            d="M23 34Q22 26 30 24"
-            color={checked ? cream : 'currentColor'}
-            width={3.3}
-            seed={8}
-          />
+          <Paper d={d} color={checked ? fill : cream} width={4} seed={17} />
+          <Ink d={d} width={4.25} seed={17} />
+          {variant === 'bookmark' ? (
+            checked && (
+              <Ink
+                mode="line"
+                className="lw-saved"
+                pathLength={1}
+                d="M39 38L49 49L69 25"
+                width={4.5}
+                color={cream}
+                roughness={0.52}
+              />
+            )
+          ) : (
+            <Ink
+              d={variant === 'heart' ? 'M23 34Q22 26 30 24' : 'M47 38L53 24'}
+              color={checked ? cream : 'currentColor'}
+              width={3.3}
+              seed={8}
+            />
+          )}
         </g>
         <Ink
           className="lw-heart-burst"
@@ -47,28 +69,60 @@ export function Heart({
   )
 }
 
-function petals(n: number) {
-  const pts: Point[] = Array.from({ length: n * 10 + 1 }, (_, i) => {
-    const t = (i * Math.PI * 2) / (n * 10)
-    const r = 31 + 17 * Math.sin(n * t)
-    return [60 + r * Math.cos(t), 60 + r * Math.sin(t)]
-  })
-  return smoothPath(pts.slice(0, -1), true)
+type LoaderProps = {
+  variant?: Variant<'Loader'>
+  paused?: boolean
+  /** Offset the playback position, in whole frames. Negative values wrap. */
+  frameOffset?: number
+  label?: string
+  size?: number
 }
-const rosette = petals(10)
 
-export function Rosette({ label = 'Loading', paused }: { label?: string; paused?: boolean }) {
-  const reduced = useReducedMotion()
-  const still = paused ?? reduced
+export function Loader({
+  label = 'Loading',
+  paused,
+  variant = 'rays',
+  size = 96,
+  frameOffset = 0,
+}: LoaderProps) {
+  const frames = loaderFrames(variant)
+  const { ref, frame, still } = useInkFrames(frames.length, paused)
+  const offset = Number.isFinite(frameOffset) ? Math.trunc(frameOffset) % frames.length : 0
+  const position = (frame + offset + frames.length) % frames.length
+  const { ink, turn, paper, front, near, far } = frames[position]
   return (
-    <span role="status" aria-label={label} className="lw lw-loading" data-paused={still}>
-      <Sketch viewBox="0 0 120 120">
-        <Ink d={rosette} seed={5} width={3.9} still={still} />
-        <Paper d={oval(60, 60, 7.5, 8)} color="currentColor" still={still} />
-      </Sketch>
+    <span
+      role="status"
+      aria-label={label}
+      className="lw lw-loading"
+      data-paused={still}
+      data-variant={variant}
+      data-frame={String(position + 1).padStart(2, '0')}
+      data-frames={frames.length}
+      style={{ width: size }}
+    >
+      <svg
+        ref={ref}
+        viewBox="0 0 100 100"
+        fill="currentColor"
+        aria-hidden="true"
+        shapeRendering={variant === 'pixels' ? 'crispEdges' : undefined}
+      >
+        <path
+          d={ink}
+          transform={turn === undefined ? undefined : 'rotate(' + turn + ' 50 50)'}
+        />
+        {far && <path d={far} />}
+        {paper && <path d={paper} fill={cream} />}
+        {front && <path d={front} />}
+        {near && <path d={near} />}
+      </svg>
     </span>
   )
 }
+
+// Keep earlier kit imports working.
+export { Loader as Rosette }
 
 const star = 'M23 4 L29 17 L43 18 L32 28 L35 42 L23 34 L10 41 L13 27 L3 17 L17 16 Z'
 export function Rating({
@@ -127,32 +181,88 @@ const hatch = Array.from(
   { length: 39 },
   (_, i) => 'M' + i * 6 + ' 30L' + (i * 6 + 11) + ' 9'
 ).join('')
-export function Progress({ value, label = 'Progress' }: { value: number; label?: string }) {
+const ring = 'M51 9C77 9 94 29 93 51C92 74 76 94 51 93C26 93 9 74 9 51C9 27 26 9 51 9Z'
+const blocks = Array.from({ length: 20 }, (_, i) => 'M' + (8 + i * 8) + ' 5h6v18h-6Z').join(
+  ''
+)
+
+function Dial({ pct }: { pct: number }) {
+  return (
+    <Sketch viewBox="0 0 102 102">
+      <Ink d={ring} width={6} roughness={0.39} opacity={0.18} />
+      <Ink
+        d={ring}
+        mode="line"
+        width={6.2}
+        roughness={0.55}
+        pathLength={100}
+        strokeDasharray={100}
+        strokeDashoffset={100 - pct}
+        className="lw-arc"
+      />
+      <g className="lw-dial-tip" style={{ transform: 'rotate(' + pct * 3.6 + 'deg)' }}>
+        <Paper d={oval(51, 9, 6.2)} color="var(--lw-sun,#d97757)" />
+        <Ink d={oval(51, 9, 6.2)} width={1.9} roughness={0.48} />
+      </g>
+    </Sketch>
+  )
+}
+
+function Blocks({ pct }: { pct: number }) {
+  return (
+    <Sketch viewBox="0 0 174 28" shapeRendering="crispEdges" fill="currentColor">
+      <path d="M0 0H6V2H2V26H6V28H0Z M174 0H168V2H172V26H168V28H174Z" />
+      <path d={blocks} opacity={0.18} />
+      <path
+        d={blocks}
+        className="lw-bar"
+        style={{ clipPath: 'inset(0 ' + (100 - pct) + '% 0 0) fill-box' }}
+      />
+    </Sketch>
+  )
+}
+
+export function Progress({
+  value,
+  label = 'Progress',
+  variant = 'hatch',
+}: {
+  value: number
+  label?: string
+  variant?: Variant<'Progress'>
+}) {
   const pct = Math.max(0, Math.min(100, Math.round(value)))
   const id = 'bar' + useId().replaceAll(':', '')
   return (
     <div
       className="lw lw-progress"
+      data-variant={variant}
       role="progressbar"
       aria-label={label}
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <Sketch viewBox="0 0 235 39">
-        <defs>
-          <clipPath id={id}>
-            <rect x="8" y="9" width="219" height="21" rx="11" />
-          </clipPath>
-        </defs>
-        <Paper d={progress} color={cream} seed={32} />
-        <Ink d={progress} width={2.65} seed={32} roughness={0.84} />
-        <g clipPath={'url(#' + id + ')'}>
-          <g className="lw-bar" style={{ clipPath: 'inset(0 ' + (100 - pct) + '% 0 0)' }}>
-            <Ink d={hatch} width={4.1} roughness={0.76} seed={13} taper={0} />
+      {variant === 'dial' ? (
+        <Dial pct={pct} />
+      ) : variant === 'blocks' ? (
+        <Blocks pct={pct} />
+      ) : (
+        <Sketch viewBox="0 0 235 39">
+          <defs>
+            <clipPath id={id}>
+              <rect x="8" y="9" width="219" height="21" rx="11" />
+            </clipPath>
+          </defs>
+          <Paper d={progress} color={cream} seed={32} />
+          <Ink d={progress} width={2.65} seed={32} roughness={0.84} />
+          <g clipPath={'url(#' + id + ')'}>
+            <g className="lw-bar" style={{ clipPath: 'inset(0 ' + (100 - pct) + '% 0 0)' }}>
+              <Ink d={hatch} width={4.1} roughness={0.76} seed={13} taper={0} />
+            </g>
           </g>
-        </g>
-      </Sketch>
+        </Sketch>
+      )}
       <span>{pct}%</span>
     </div>
   )

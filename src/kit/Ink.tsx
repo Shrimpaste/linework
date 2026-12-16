@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode, SVGProps } from 'react'
@@ -26,8 +27,7 @@ export function useReducedMotion() {
   )
 }
 
-// One clock per provider. Only visible ink paths subscribe. No React tree
-// updates and no layout reads are needed for a line-boil frame.
+// One clock per provider. Only visible drawings subscribe.
 function makeClock() {
   const targets = new Map<SVGElement, Set<Frame>>()
   const visible = new Set<SVGElement>()
@@ -68,13 +68,30 @@ function makeClock() {
   }
   return { observe, tick }
 }
+
+function startClock(clock: ReturnType<typeof makeClock>, fps: number) {
+  let timer: number | undefined
+  const sync = () => {
+    window.clearInterval(timer)
+    if (!document.hidden) timer = window.setInterval(clock.tick, 1000 / Math.min(24, fps))
+  }
+  sync()
+  document.addEventListener('visibilitychange', sync)
+  return () => {
+    window.clearInterval(timer)
+    document.removeEventListener('visibilitychange', sync)
+  }
+}
+
 const Context = createContext<{
   clock?: ReturnType<typeof makeClock>
   strength: number
   active: boolean
+  fps: number
 }>({
   strength: 1,
   active: false,
+  fps: 8,
 })
 
 export type MotionProps = {
@@ -89,22 +106,37 @@ export function LineworkProvider({ children, running, fps = 8, strength = 1 }: M
   const reduced = useReducedMotion()
   const active = (running ?? !reduced) && strength > 0 && fps > 0
   const clock = useMemo(makeClock, [])
-  const value = useMemo(() => ({ clock, strength, active }), [clock, strength, active])
+  const value = useMemo(
+    () => ({ clock, strength, active, fps }),
+    [clock, strength, active, fps]
+  )
   useEffect(() => {
-    if (!active) return
-    let timer: number | undefined
-    const sync = () => {
-      window.clearInterval(timer)
-      if (!document.hidden) timer = window.setInterval(clock.tick, 1000 / Math.min(24, fps))
-    }
-    sync()
-    document.addEventListener('visibilitychange', sync)
-    return () => {
-      window.clearInterval(timer)
-      document.removeEventListener('visibilitychange', sync)
-    }
+    if (active) return startClock(clock, fps)
   }, [clock, active, fps])
   return <Context.Provider value={value}>{children}</Context.Provider>
+}
+
+/** Step through a sequence on the same ticks as Ink. Pausing preserves the
+ * current drawing. A standalone loader can also be played without a provider. */
+export function useInkFrames(count: number, paused?: boolean) {
+  const { clock, active, fps } = useContext(Context)
+  const reduced = useReducedMotion()
+  const still = paused ?? (clock ? !active : reduced)
+  const ref = useRef<SVGSVGElement>(null)
+  const [frame, show] = useState(0)
+  useLayoutEffect(() => {
+    if (still || !ref.current || count < 2) return
+    const advance = () => show((n) => (n + 1) % count)
+    if (clock && active) return clock.observe(ref.current, advance)
+    const local = makeClock()
+    const detach = local.observe(ref.current, advance)
+    const stop = startClock(local, fps > 0 ? fps : 8)
+    return () => {
+      stop()
+      detach()
+    }
+  }, [clock, active, fps, count, still])
+  return { ref, frame: frame % Math.max(1, count), still }
 }
 
 type PenProps = Omit<SVGProps<SVGPathElement>, 'd' | 'width' | 'color' | 'ref' | 'mode'> & {

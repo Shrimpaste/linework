@@ -342,16 +342,11 @@
   animation: lw-pop 0.52s ease-out;
 }
 .lw-loading {
-  width: 105px;
-  height: 105px;
+  aspect-ratio: 1;
 }
 .lw-loading svg {
   width: 100%;
   height: 100%;
-  animation: lw-spin 8s linear infinite;
-}
-.lw-loading[data-paused='true'] svg {
-  animation-play-state: paused;
 }
 .lw-rating {
   width: 236px;
@@ -447,11 +442,6 @@
   font-size: 16px;
   box-shadow: 1.5px 2px currentColor;
 }
-@keyframes lw-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @keyframes lw-write {
   from {
     stroke-dashoffset: 1;
@@ -479,8 +469,5 @@
   .lw * {
     animation: none !important;
     transition: none !important;
-  }
-  .lw-loading[data-paused='false'] svg {
-    animation: lw-spin 8s linear infinite !important;
   }
 }

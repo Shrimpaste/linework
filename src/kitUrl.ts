@@ -1,6 +1,6 @@
-export function kitUrl() {
+export function kitUrl(name: 'linework' | 'linework-loaders' = 'linework') {
   return (
-    document.querySelector<HTMLMetaElement>('meta[name="linework-archive"]')?.content ||
-    './linework.zip'
+    document.querySelector<HTMLMetaElement>('meta[name="' + name + '-archive"]')?.content ||
+    './' + name + '.zip'
   )
 }

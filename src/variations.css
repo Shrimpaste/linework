@@ -1,0 +1,71 @@
+.style-strip {
+  position: absolute;
+  inset: auto 0 8px;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: auto;
+  color: var(--ink);
+}
+.style-strip label {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 35px;
+  height: 37px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.style-strip input {
+  position: absolute;
+  inset: 0;
+  cursor: inherit;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.style-strip svg {
+  opacity: 0.63;
+  pointer-events: none;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s;
+}
+.style-strip label:hover svg,
+.style-strip label:has(:checked) svg,
+.style-strip label:has(:focus-visible) svg {
+  opacity: 1;
+}
+.style-strip label:has(:focus-visible) {
+  outline: 1.5px solid;
+  outline-offset: -2px;
+}
+.style-strip label::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 15px;
+  height: 2px;
+  border-radius: 100% 38% 45% 40%;
+  background: currentColor;
+  transform: rotate(-3deg) scaleX(0);
+  transition: transform 0.14s;
+}
+.style-strip label:has(:checked)::after {
+  transform: rotate(-3deg);
+}
+.plate:has(.style-strip) > :first-child {
+  margin-bottom: 26px;
+}
+@media (hover: hover) {
+  .style-strip label:hover svg {
+    transform: translateY(-1px);
+  }
+}
+@media (max-width: 650px) {
+  .style-strip label {
+    width: 39px;
+    height: 40px;
+  }
+}

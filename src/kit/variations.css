@@ -1,0 +1,183 @@
+/* The note clears the fold before the two sides of the flap exchange. */
+.lw.lw-send-post {
+  width: 148px;
+  font-size: 18px;
+  font-weight: 550;
+}
+.lw-send-post > svg {
+  width: 100%;
+}
+.lw-note {
+  transition: transform 0.23s 0.21s cubic-bezier(0.2, 0.78, 0.2, 1);
+}
+.lw-mail-flap,
+.lw-mail-back {
+  transform-origin: 78px 42px;
+  transform: scaleY(0);
+  transition: transform 0.14s 0.04s ease-in;
+}
+.lw-mail-back {
+  transform: scaleY(-1);
+  transition: transform 0.14s 0.17s ease-out;
+}
+.lw-mail-flap text {
+  font-size: 15px;
+}
+.lw-seal {
+  transform-origin: 78px 78px;
+  transform: scale(0);
+  transition: transform 0.1s ease-in;
+}
+.lw-send-post[data-sent='false']:hover .lw-note {
+  transform: translateY(-4px);
+}
+.lw-send-post[data-sent='true'] .lw-note {
+  transform: translateY(22px);
+  transition-delay: 0s;
+}
+.lw-send-post[data-sent='true'] .lw-mail-back {
+  transform: scaleY(0);
+  transition: transform 0.15s 0.1s ease-in;
+}
+.lw-send-post[data-sent='true'] .lw-mail-flap {
+  transform: scaleY(1);
+  transition: transform 0.15s 0.24s ease-out;
+}
+.lw-send-post[data-sent='true'] .lw-seal {
+  transform: scale(1);
+  transition: transform 0.2s 0.35s cubic-bezier(0.17, 0.8, 0.26, 1.35);
+}
+
+.lw.lw-send-terminal {
+  background: var(--lw-ink, #191917);
+  color: var(--lw-paper, #faf9f5);
+  height: 60px;
+  padding: 0 24px;
+  min-width: 148px;
+  border-radius: 0;
+  clip-path: polygon(
+    0 5px,
+    5px 5px,
+    5px 0,
+    calc(100% - 5px) 0,
+    calc(100% - 5px) 5px,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    5px calc(100% - 5px),
+    0 calc(100% - 5px)
+  );
+}
+.lw-send-terminal:focus-visible {
+  box-shadow:
+    inset 0 0 0 3px var(--lw-accent, #c55d3c),
+    inset 0 0 0 5px var(--lw-paper, #faf9f5);
+}
+.lw-send-terminal span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+.lw-send-terminal span > svg:first-child {
+  width: 24px;
+  color: var(--lw-light, #eda385);
+  transition: transform 0.16s steps(2);
+}
+.lw-send-terminal .lw-pixels {
+  max-width: calc(100% - 36px);
+}
+.lw-send-terminal[data-sent='false']:hover span > svg:first-child {
+  transform: translateX(4px);
+}
+.lw-send-terminal[data-sent='true'] span {
+  animation: lw-print 0.26s steps(6);
+}
+@keyframes lw-print {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.lw-switch-lamp {
+  width: 109px;
+}
+.lw-switch-lamp svg,
+.lw-switch-binary svg {
+  width: 100%;
+}
+.lw-glow {
+  transform-origin: 60px 50px;
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.18, 1.4),
+    opacity 0.14s;
+}
+.lw-switch-lamp[aria-checked='false'] .lw-glow {
+  opacity: 0;
+  transform: scale(0.72);
+  transition:
+    opacity 0.15s,
+    transform 0.16s;
+}
+.lw-switch-binary {
+  width: 132px;
+}
+.lw-bit {
+  fill: var(--lw-paper, #faf9f5);
+  transition:
+    transform 0.23s steps(5, end),
+    fill 0.18s steps(3);
+}
+.lw-switch-binary[aria-checked='true'] .lw-bit {
+  fill: var(--lw-sun, #d97757);
+  transform: translateX(69px);
+}
+.lw-scale-label {
+  font: 12px var(--lw-mono, monospace);
+}
+.lw-heart[data-variant='bookmark']:hover .lw-heart-shape {
+  transform: translateY(-4px);
+}
+.lw-heart[data-variant='bookmark']:active .lw-heart-shape {
+  transform: translateY(3px);
+}
+.lw-saved {
+  stroke-dasharray: 1;
+  animation: lw-write 0.26s ease-out;
+}
+.lw-progress[data-variant='dial'] {
+  width: 98px;
+}
+.lw-progress[data-variant='dial'] span {
+  position: absolute;
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.lw-arc,
+.lw-dial-tip {
+  transform-origin: 51px 51px;
+  transition:
+    stroke-dashoffset 0.52s cubic-bezier(0.27, 0.6, 0.35, 1),
+    transform 0.52s cubic-bezier(0.27, 0.6, 0.35, 1);
+}
+.lw-progress[data-variant='blocks'] {
+  width: 234px;
+  flex-direction: row;
+  gap: 11px;
+}
+.lw-progress[data-variant='blocks'] svg {
+  flex: 1;
+  min-width: 0;
+}
+.lw-progress[data-variant='blocks'] span {
+  font: 15px/1 var(--lw-mono, monospace);
+  min-width: 4ch;
+  text-align: left;
+}
+.lw-progress[data-variant='blocks'] .lw-bar {
+  transition: clip-path 0.22s steps(4, end);
+}

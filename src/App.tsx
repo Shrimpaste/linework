@@ -1,11 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Artwork, Mark, PrintGrain, Underline } from './Artwork'
 import { Icon } from './kit/icons'
-import { LineworkProvider, useReducedMotion } from './kit'
-import { MotionContext, MotionControls } from './motion'
+import { LineworkProvider, useReducedMotion, variants } from './kit'
+import { FrameRate, MotionContext, MotionControls, useMotion } from './motion'
+import { loaderSvg } from './loaderSvg'
 import { catalog, groups, Plate } from './catalog'
-import { example } from './examples'
+import { example, examplePath } from './examples'
+import { Variations, useVariations } from './Variations'
 import type { Group } from './catalog'
 import { getPalette, setPalette } from './palettes'
 import { PaletteMenu } from './PaletteMenu'
@@ -19,10 +21,12 @@ const Syntax = lazy(() => import('./source/Document').then((m) => ({ default: m.
 
 function Dialog({
   title,
+  tools,
   children,
   close,
 }: {
   title: string
+  tools?: ReactNode
   children: ReactNode
   close: () => void
 }) {
@@ -44,6 +48,7 @@ function Dialog({
       <div className="dialog-inner">
         <div className="dialog-heading">
           <h2>{title}</h2>
+          {tools}
           <button aria-label="Close" className="quiet-icon" onClick={close}>
             <Icon name="close" size={22} />
           </button>
@@ -55,18 +60,43 @@ function Dialog({
 }
 
 function Detail({ entry, close }: { entry: (typeof catalog)[number]; close: () => void }) {
-  const source = example(entry.id)
+  const { selection } = useVariations()
+  const { fps } = useMotion()
+  const index = selection[entry.id] ?? 0
+  const loader = entry.id === 'Loader'
+  const source = example(entry.id, './kit', index, fps)
+  function save() {
+    const variant = variants.Loader[index]
+    const data = loaderSvg(variant, fps, getPalette())
+    const link = document.createElement('a')
+    link.download = 'linework-' + variant + '-' + fps + 'fps.svg'
+    link.href = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml' }))
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500)
+  }
   return (
-    <Dialog title={entry.name} close={close}>
+    <Dialog title={entry.name} tools={loader && <FrameRate />} close={close}>
       <Plate item={entry} />
       <div className="snippet-tools">
         <a
-          href={'#source/src/examples/' + entry.id + '.tsx'}
+          href={'#source/' + examplePath(entry.id, index)}
           className="text-button"
           onClick={close}
         >
           React <Icon name="open" size={14} />
         </a>
+        {loader && (
+          <button
+            className="text-button"
+            type="button"
+            aria-label="Download animated SVG"
+            title="Download animated SVG"
+            onClick={save}
+          >
+            <Icon name="download" size={15} />
+            SVG
+          </button>
+        )}
         <Copy text={source} label="Copy code" />
       </div>
       <pre tabIndex={0}>
@@ -78,13 +108,25 @@ function Detail({ entry, close }: { entry: (typeof catalog)[number]; close: () =
   )
 }
 
-function Gallery({ active }: { active: boolean }) {
+function Gallery({ active, anchor }: { active: boolean; anchor?: string }) {
+  const { clear } = useVariations()
   const [group, setGroup] = useState<Group>('All')
   const [version, setVersion] = useState(0)
   const [selected, setSelected] = useState<(typeof catalog)[number]>()
   useEffect(() => {
     if (!active) setSelected(undefined)
   }, [active])
+  useLayoutEffect(() => {
+    if (!anchor) return
+    // Wait until React has revealed the plate, even after a previous filter.
+    const plate = document.getElementById(anchor)
+    if (!plate) return
+    if (plate.hidden) setGroup('All')
+    const id = requestAnimationFrame(() =>
+      plate.scrollIntoView({ block: 'start', behavior: 'instant' })
+    )
+    return () => cancelAnimationFrame(id)
+  }, [anchor])
   return (
     <main>
       <section className="hero" aria-labelledby="title">
@@ -114,7 +156,10 @@ function Gallery({ active }: { active: boolean }) {
             type="button"
             className="text-button reset"
             aria-label="Reset components"
-            onClick={() => setVersion((v) => v + 1)}
+            onClick={() => {
+              clear()
+              setVersion((v) => v + 1)
+            }}
           >
             <Icon name="reset" size={17} key={version} className={version ? 'rotated' : ''} />
             <span>Reset</span>
@@ -124,6 +169,7 @@ function Gallery({ active }: { active: boolean }) {
           {catalog.map((item, i) => (
             <article
               key={item.id}
+              id={'components/' + item.name.toLowerCase().replaceAll(' ', '-')}
               hidden={group !== 'All' && group !== item.group}
               aria-label={item.name}
             >
@@ -144,7 +190,7 @@ function Gallery({ active }: { active: boolean }) {
 }
 
 export function App() {
-  const { page, studio, source } = useNavigation()
+  const { page, studio, source, anchor } = useNavigation()
   const [palette, changePalette] = useState(getPalette)
   const [fps, change] = useState(8)
   const systemReduced = useReducedMotion()
@@ -195,97 +241,103 @@ export function App() {
     >
       <LineworkProvider fps={fps} running={running}>
         <PrintGrain />
-        <div className="shell">
-          <header ref={header} className="site-header" data-open={menu}>
-            <a
-              href="#components"
-              className="brand"
-              onClick={() => {
-                setMenu(false)
-                window.scrollTo(0, 0)
-              }}
-            >
-              <Mark />
-              Linework
-            </a>
-            <div className="nav-shelf" id="navigation">
-              <nav onClick={() => setMenu(false)} aria-label="Main navigation">
-                {Object.entries(pages).map(([id, label]) => (
-                  <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined}>
-                    <span>
-                      {label}
-                      {page === id && <Underline short />}
-                    </span>
-                  </a>
-                ))}
-              </nav>
+        <Variations>
+          <div className="shell">
+            <header ref={header} className="site-header" data-open={menu}>
+              <a
+                href="#components"
+                className="brand"
+                onClick={() => {
+                  setMenu(false)
+                  window.scrollTo(0, 0)
+                }}
+              >
+                <Mark />
+                Linework
+              </a>
+              <div className="nav-shelf" id="navigation">
+                <nav onClick={() => setMenu(false)} aria-label="Main navigation">
+                  {Object.entries(pages).map(([id, label]) => (
+                    <a
+                      key={id}
+                      href={'#' + id}
+                      aria-current={page === id ? 'page' : undefined}
+                    >
+                      <span>
+                        {label}
+                        {page === id && <Underline short />}
+                      </span>
+                    </a>
+                  ))}
+                </nav>
+              </div>
+              <div className="head-actions">
+                <PaletteMenu value={palette} change={changePalette} />
+                <a href={kitUrl()} className="solid download" download="linework.zip">
+                  <Icon name="download" size={17} />
+                  Download kit
+                </a>
+                <button
+                  ref={menuButton}
+                  className="menu"
+                  onClick={(ev) => {
+                    setMenu(!menu)
+                    if (!menu && !ev.detail)
+                      requestAnimationFrame(() =>
+                        header.current
+                          ?.querySelector<HTMLElement>('nav a')
+                          ?.focus({ preventScroll: true })
+                      )
+                  }}
+                  aria-expanded={menu}
+                  aria-controls="navigation"
+                  aria-label="Menu"
+                >
+                  <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24">
+                    <path d="M3 8H21" />
+                    <path d="M3 16H21" />
+                  </svg>
+                </button>
+              </div>
+            </header>
+            <div hidden={page !== 'components'}>
+              <Gallery active={page === 'components'} anchor={anchor} />
             </div>
-            <div className="head-actions">
-              <PaletteMenu value={palette} change={changePalette} />
-              <a href={kitUrl()} className="solid download" download="linework.zip">
-                <Icon name="download" size={17} />
-                Download kit
+            {studio && (
+              <div hidden={page !== 'studio'}>
+                <Studio active={page === 'studio'} theme={palette} />
+              </div>
+            )}
+            {source !== undefined && (
+              <div hidden={page !== 'source'}>
+                <Suspense
+                  fallback={
+                    <main aria-busy="true" className="loading-kit">
+                      Opening source…
+                    </main>
+                  }
+                >
+                  <Source path={source} />
+                </Suspense>
+              </div>
+            )}
+            {page === 'about' && <About />}
+            <footer>
+              <a href="#components" className="brand" onClick={() => window.scrollTo(0, 0)}>
+                <Mark />
+                Linework
               </a>
               <button
-                ref={menuButton}
-                className="menu"
-                onClick={(ev) => {
-                  setMenu(!menu)
-                  if (!menu && !ev.detail)
-                    requestAnimationFrame(() =>
-                      header.current
-                        ?.querySelector<HTMLElement>('nav a')
-                        ?.focus({ preventScroll: true })
-                    )
-                }}
-                aria-expanded={menu}
-                aria-controls="navigation"
-                aria-label="Menu"
-              >
-                <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24">
-                  <path d="M3 8H21" />
-                  <path d="M3 16H21" />
-                </svg>
-              </button>
-            </div>
-          </header>
-          <div hidden={page !== 'components'}>
-            <Gallery active={page === 'components'} />
-          </div>
-          {studio && (
-            <div hidden={page !== 'studio'}>
-              <Studio active={page === 'studio'} theme={palette} />
-            </div>
-          )}
-          {source !== undefined && (
-            <div hidden={page !== 'source'}>
-              <Suspense
-                fallback={
-                  <main aria-busy="true" className="loading-kit">
-                    Opening source…
-                  </main>
+                className="text-button"
+                onClick={() =>
+                  window.scrollTo({ top: 0, behavior: systemReduced ? 'instant' : 'smooth' })
                 }
               >
-                <Source path={source} />
-              </Suspense>
-            </div>
-          )}
-          {page === 'about' && <About />}
-          <footer>
-            <a href="#components" className="brand" onClick={() => window.scrollTo(0, 0)}>
-              <Mark />
-              Linework
-            </a>
-            <button
-              className="text-button"
-              onClick={() =>
-                window.scrollTo({ top: 0, behavior: systemReduced ? 'instant' : 'smooth' })
-              }
-            >
-              Back to top <Icon name="arrow" size={15} />
-            </button>
-          </footer>
-        </div>
+                Back to top <Icon name="arrow" size={15} />
+              </button>
+            </footer>
+          </div>
+        </Variations>
       </LineworkProvider>
     </MotionContext.Provider>
   )

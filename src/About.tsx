@@ -79,6 +79,13 @@ export function About() {
             into your React app. Each component has a TypeScript example in{' '}
             <a href="#source">Source</a>.
           </p>
+          <p>
+            The six loaders are also available as{' '}
+            <a href={kitUrl('linework-loaders')} download="linework-loaders.zip">
+              animated SVGs
+            </a>
+            .
+          </p>
         </div>
       </section>
       <section className="about-row">

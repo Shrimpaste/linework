@@ -1,7 +1,19 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { strToU8, zipSync } from 'fflate'
 import type { Plugin } from 'vite'
-import { example, examples } from '../src/examples'
+import { example, exampleFiles } from '../src/examples'
+import { variants } from '../src/kit/variants'
+import { loaderSvg } from '../src/loaderSvg'
+
+function loaderBundle() {
+  const files = Object.fromEntries(
+    variants.Loader.map((name) => [
+      'linework-loaders/' + name + '.svg',
+      strToU8(loaderSvg(name)),
+    ])
+  )
+  return zipSync(files, { level: 6, mtime: new Date(2025, 0, 1) })
+}
 
 function bundle() {
   const files: Record<string, Uint8Array> = {}
@@ -30,8 +42,8 @@ function bundle() {
     )
   )
   const config = JSON.parse(readFileSync('tsconfig.json', 'utf8'))
-  for (const id of Object.keys(examples) as Array<keyof typeof examples>) {
-    add('src/examples/' + id + '.tsx', example(id, '../kit') + '\n')
+  for (const { id, path, index } of exampleFiles) {
+    add(path, example(id, index ? '../../kit' : '../kit', index) + '\n')
   }
   config.compilerOptions.types = ['vite/client']
   config.include = ['src']
@@ -68,17 +80,21 @@ createRoot(document.getElementById('root')!).render(<App />)
 }
 
 export function downloadKit(): Plugin {
+  const archives = { 'linework.zip': bundle, 'linework-loaders.zip': loaderBundle }
   return {
     name: 'linework-archive',
     configureServer(server) {
-      server.middlewares.use('/linework.zip', (_req, res) => {
-        res.setHeader('Content-Type', 'application/zip')
-        res.setHeader('Content-Disposition', 'attachment; filename="linework.zip"')
-        res.end(bundle())
-      })
+      for (const [file, create] of Object.entries(archives)) {
+        server.middlewares.use('/' + file, (_req, res) => {
+          res.setHeader('Content-Type', 'application/zip')
+          res.setHeader('Content-Disposition', 'attachment; filename="' + file + '"')
+          res.end(create())
+        })
+      }
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'linework.zip', source: bundle() })
+      for (const [fileName, create] of Object.entries(archives))
+        this.emitFile({ type: 'asset', fileName, source: create() })
     },
   }
 }

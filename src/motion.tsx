@@ -17,8 +17,23 @@ export const MotionContext = createContext<MotionState>({
 })
 export const useMotion = () => useContext(MotionContext)
 
+export function FrameRate() {
+  const { fps, change } = useMotion()
+  return (
+    <Picker
+      label="Frame rate"
+      className="fps"
+      menuClass="rate-options"
+      align="center"
+      options={rates}
+      value={fps}
+      onChange={change}
+    />
+  )
+}
+
 export function MotionControls() {
-  const { running, fps, toggle, change } = useMotion()
+  const { running, toggle } = useMotion()
   return (
     <div className="motion-controls">
       <button className="boil" role="switch" aria-checked={running} onClick={toggle}>
@@ -28,15 +43,7 @@ export function MotionControls() {
         Line boil
       </button>
       <span className="sep" />
-      <Picker
-        label="Frame rate"
-        className="fps"
-        menuClass="rate-options"
-        align="center"
-        options={rates}
-        value={fps}
-        onChange={change}
-      />
+      <FrameRate />
     </div>
   )
 }

@@ -16,13 +16,20 @@ function route() {
       : Object.hasOwn(pages, name)
         ? (name as Page)
         : 'components'
-  return { page, path: rest.join('/') }
+  const path = rest.join('/')
+  const anchor = page === 'components' && path ? 'components/' + path : undefined
+  return {
+    page,
+    anchor,
+    path: path === 'src/examples/Rosette.tsx' ? 'src/examples/Loader.tsx' : path,
+  }
 }
 
 function initial() {
-  const { page, path } = route()
+  const { page, path, anchor } = route()
   return {
     page,
+    anchor,
     studio: page === 'studio',
     source: page === 'source' ? path : undefined,
     top: undefined as number | undefined,
@@ -47,15 +54,16 @@ export function useNavigation() {
     history.scrollRestoration = 'manual'
     let active = entry()
     const navigate = () => {
-      const { page, path } = route()
+      const { page, path, anchor } = route()
       positions.set(active, window.scrollY)
       active = entry()
       const saved = positions.get(active)
       setCurrent((prev) => ({
         page,
+        anchor: saved === undefined ? anchor : undefined,
         studio: prev.studio || page === 'studio',
         source: page === 'source' ? path : prev.source,
-        top: saved ?? (prev.page === page ? undefined : 0),
+        top: saved ?? (anchor || (page === 'source' && prev.page === page) ? undefined : 0),
       }))
     }
     window.addEventListener('hashchange', navigate)
@@ -69,7 +77,9 @@ export function useNavigation() {
     const label = page === 'source' && source ? source.split('/').at(-1) : pages[page]
     document.title =
       page === 'components' ? 'Linework — Hand-drawn UI' : label + ' — Linework'
-    if (top !== undefined) window.scrollTo({ top, behavior: 'instant' })
+    if (top !== undefined) {
+      window.scrollTo({ top, behavior: 'instant' })
+    }
   }, [current])
   return current
 }

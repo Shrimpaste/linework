@@ -9,8 +9,11 @@ import { build, preview } from 'vite'
 import { chromium } from 'playwright'
 import { AxeBuilder } from '@axe-core/playwright'
 import { strFromU8, unzipSync } from 'fflate'
-import { examples } from '../src/examples.ts'
+import { example, exampleFiles, examples } from '../src/examples.ts'
 import { poses } from '../src/kit/pen.ts'
+import { loaderSvg } from '../src/loaderSvg.ts'
+import { variants } from '../src/kit/variants.ts'
+import { loaderFrames } from '../src/kit/loading.ts'
 
 const channel =
   process.env.LINEWORK_BROWSER || (process.platform === 'win32' ? 'msedge' : undefined)
@@ -158,7 +161,7 @@ async function walkGallery(p) {
   await p.keyboard.press('End')
   await p.keyboard.press('Enter')
   assert.equal(await color.innerText(), 'Iris')
-  await card('Progress').locator('.progress-demo').click()
+  await card('Progress').locator('.lw-advance').click()
   assert.equal(
     await card('Progress').getByRole('progressbar').getAttribute('aria-valuenow'),
     '80'
@@ -184,6 +187,172 @@ async function walkGallery(p) {
   await audit(p, 'component gallery')
   await capture(p, 'gallery')
   console.log('✓ All 18 controls, gallery filters, code, window transitions, motion')
+}
+
+async function styles(p) {
+  const card = (name) => p.getByRole('article', { name, exact: true })
+  const radio = (root, name) => root.getByRole('radio', { name, exact: true })
+  await p.goto(origin + '?ink=clay#components/loader', { waitUntil: 'networkidle' })
+  const loader = card('Loader')
+  const rect = await loader.boundingBox()
+  assert.ok(rect.y > 0 && rect.y + rect.height < p.viewportSize().height)
+  const art = loader.locator('.lw-loading')
+  const drawing = () => art.locator('svg').innerHTML()
+  const running = await drawing()
+  await pause(340)
+  assert.notEqual(await drawing(), running)
+  await button(loader, 'Pause spinner').click()
+  const paused = await drawing()
+  await pause(310)
+  assert.equal(await drawing(), paused)
+  const frame = async () => Number(await art.getAttribute('data-frame'))
+  const n = await frame()
+  await button(loader, 'Previous loader frame').click()
+  assert.equal(await frame(), ((n + 58) % 60) + 1)
+  await button(loader, 'Next loader frame').click()
+  assert.equal(await drawing(), paused)
+  const toggle = button(loader, 'Resume spinner')
+  await toggle.press('ArrowRight')
+  assert.equal(await frame(), (n % 60) + 1)
+  await toggle.press('ArrowLeft')
+  const rectDrag = await toggle.boundingBox()
+  const x = rectDrag.x + rectDrag.width / 2,
+    y = rectDrag.y + rectDrag.height / 2
+  await p.mouse.move(x, y)
+  await p.mouse.down()
+  await p.mouse.move(x + 97, y + 2, { steps: 12 })
+  await p.mouse.up()
+  await pause(180)
+  assert.equal(await frame(), ((n + 11) % 60) + 1)
+  assert.equal(await art.getAttribute('data-paused'), 'true')
+  await radio(loader, 'Rays').focus()
+  await p.keyboard.press('ArrowRight')
+  assert.equal(await art.getAttribute('data-variant'), 'circle')
+  assert.equal(await art.getAttribute('data-paused'), 'true')
+  for (const name of variants.Loader) {
+    await loader.locator('input[value="' + name + '"]').check()
+    assert.equal(await art.getAttribute('data-variant'), name)
+  }
+  await button(loader, 'Resume spinner').click()
+  await loader.locator('.caption').click()
+  const modal = p.getByRole('dialog')
+  await radio(modal, 'Orbit').check()
+  await combo(modal, 'Frame rate').click()
+  await p.getByRole('option', { name: '12 fps', exact: true }).click()
+  const code = modal.locator('code')
+  await code.locator('.hljs-keyword').first().waitFor()
+  assert.match(await code.innerText(), /variant="orbit"/)
+  assert.match(await code.innerText(), /fps=\{12\}/)
+  const [download] = await Promise.all([
+    p.waitForEvent('download'),
+    button(modal, 'Download animated SVG').click(),
+  ])
+  assert.equal(await readFile(await download.path(), 'utf8'), loaderSvg('orbit', 12))
+  await audit(p, 'loader detail')
+  await capture(p, 'loader-detail')
+  await modal.getByRole('link', { name: 'React' }).click()
+  await waitForRoute(p, '#source/src/variants/Loader/Orbit.tsx')
+  const panel = p.locator('.source')
+  await panel.locator('.reader-code').waitFor()
+  await button(panel, 'Preview').click()
+  await panel.locator('.lw-loading[data-variant="orbit"]').waitFor()
+  await button(panel, 'Console').click()
+  const prompt = panel.getByRole('textbox', { name: 'Kit command' })
+  await prompt.fill('preview loader wave')
+  await prompt.press('Enter')
+  await panel.locator('.lw-loading[data-variant="wave"]').waitFor()
+  await button(panel, 'Open Loader example').click()
+  await waitForRoute(p, '#source/src/variants/Loader/Wave.tsx')
+  await panel.locator('.reader-code code').waitFor()
+  assert.match(await panel.locator('.reader-code code').innerText(), /variant="wave"/)
+  await p.locator('nav a[href="#components"]').click()
+  await waitForRoute(p, '#components')
+  const send = card('Button'),
+    sky = card('Switch'),
+    slider = card('Slider')
+  await radio(send, 'Post').check()
+  await button(send, 'Send').click()
+  assert.ok(await button(send, 'Sent').isVisible())
+  await radio(send, 'Terminal').check()
+  assert.ok(await button(send, 'Sent').isVisible())
+  await radio(sky, 'Lamp').check()
+  await sky.getByRole('switch').click()
+  await radio(sky, 'Binary').check()
+  assert.equal(await sky.getByRole('switch').getAttribute('aria-checked'), 'false')
+  await radio(slider, 'Ruler').check()
+  await slider.getByRole('slider').press('ArrowRight')
+  await radio(slider, 'Levels').check()
+  assert.equal(await slider.getByRole('slider').inputValue(), '64')
+  const favorite = card('Favorite'),
+    progress = card('Progress')
+  await radio(favorite, 'Bookmark').check()
+  await button(favorite, 'Favorite').click()
+  await radio(favorite, 'Star').check()
+  assert.equal(await button(favorite, 'Favorite').getAttribute('aria-pressed'), 'false')
+  await radio(progress, 'Dial').check()
+  await progress.locator('.lw-advance').click()
+  await radio(progress, 'Blocks').check()
+  assert.equal(await progress.getByRole('progressbar').getAttribute('aria-valuenow'), '80')
+  await progress.locator('.lw-advance').click()
+  await pause(350)
+  await progress.screenshot({ path: out + '/complete.png' })
+  await button(p, 'Reset components').click()
+  assert.ok(await radio(loader, 'Rays').isChecked())
+  await button(p, 'Controls').click()
+  assert.ok(await loader.isHidden())
+  await p.locator('nav a[href="#about"]').click()
+  await waitForRoute(p, '#about')
+  await p.goto(origin + '?ink=clay#components/loader')
+  await loader.waitFor()
+  await p.waitForFunction(() => {
+    const rect = document.getElementById('components/loader').getBoundingClientRect()
+    return rect.y > 0 && rect.bottom < innerHeight
+  })
+  console.log(
+    '✓ Style selectors, retained control state, SVG download, per-style previews and code'
+  )
+}
+
+async function checkLoaderFiles() {
+  const files = unzipSync(await readFile('dist/linework-loaders.zip'))
+  const p = await tab(96, 96)
+  await p.context().setOffline(true)
+  for (const name of variants.Loader) {
+    const text = strFromU8(files['linework-loaders/' + name + '.svg'])
+    assert.equal(text, loaderSvg(name))
+    const file = resolve(out, 'loader-' + name + '.svg')
+    await writeFile(file, text)
+    await p.goto(pathToFileURL(file).href)
+    const sequence = await p.evaluate((count) => {
+      const fx = document.getAnimations()
+      for (const a of fx) a.pause()
+      const items = Array.from(document.querySelectorAll('g'))
+      return Array.from({ length: count * 2 }, (_, i) => {
+        for (const a of fx) a.currentTime = (i + 0.45) * 125
+        return items.flatMap((el, k) =>
+          Number(getComputedStyle(el).opacity) === 1 ? [k] : []
+        )
+      })
+    }, loaderFrames(name).length)
+    assert.deepEqual(
+      sequence,
+      sequence.map((_, i) => [i % loaderFrames(name).length]),
+      name
+    )
+  }
+  await p.emulateMedia({ reducedMotion: 'reduce' })
+  await p.waitForFunction(() => document.getAnimations().length === 0)
+  assert.equal(
+    await p
+      .locator('g')
+      .first()
+      .evaluate((el) => getComputedStyle(el).opacity),
+    '1'
+  )
+  await p.close()
+  console.log(
+    '✓ Offline playback of six standalone SVGs for two full loops, including reduced motion fallback'
+  )
 }
 
 async function windowMotion(root) {
@@ -372,6 +541,11 @@ async function source(p) {
   ])
   const archive = await readFile(await file.path())
   const entries = unzipSync(archive)
+  for (const { id, index, path } of exampleFiles)
+    assert.equal(
+      strFromU8(entries['linework/' + path]),
+      example(id, index ? '../../kit' : '../kit', index) + '\n'
+    )
   const hash = createHash('sha256').update(archive).digest('hex')
   for (const id of Object.keys(examples))
     assert.ok(entries['linework/src/examples/' + id + '.tsx'])
@@ -419,6 +593,10 @@ async function source(p) {
   await waitForRoute(p, '#about')
   assert.equal(await p.title(), 'About — Linework')
   assert.equal(await p.locator('nav [aria-current="page"]').innerText(), 'About')
+  // A retry on a still-moving link can make Playwright scroll the page again.
+  await p
+    .locator('.about')
+    .evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)))
   await p.evaluate(() => window.scrollTo(0, 432))
   await p.locator('.about a[href="#source/src/kit/index.ts"]').click()
   await waitForRoute(p, '#source/src/kit/index.ts')
@@ -470,6 +648,25 @@ async function narrow() {
     'false'
   )
   const menu = p.locator('.menu')
+  const loader = p.locator('article[aria-label="Loader"]')
+  await loader.getByRole('radio', { name: 'Pixels' }).tap()
+  assert.equal(await loader.locator('.lw-loading').getAttribute('data-paused'), 'true')
+  await button(loader, 'Resume spinner').tap()
+  const pixels = loader.locator('.lw-loading path')
+  const frame = await pixels.getAttribute('d')
+  await pause(320)
+  assert.notEqual(await pixels.getAttribute('d'), frame)
+  await button(loader, 'Pause spinner').tap()
+  await loader.locator('.caption').tap()
+  const modal = p.getByRole('dialog')
+  await modal.locator('code .hljs-keyword').first().waitFor()
+  await p.setViewportSize({ width: 320, height: 568 })
+  const narrowCode = modal.locator('pre')
+  assert.ok(await narrowCode.evaluate((el) => el.scrollWidth <= el.clientWidth))
+  assert.ok(await modal.evaluate((el) => el.scrollHeight <= el.clientHeight))
+  await button(modal, 'Close').tap()
+  await p.setViewportSize({ width: 375, height: 812 })
+  await p.evaluate(() => scrollTo(0, 0))
   await menu.tap()
   assert.ok(await p.locator('nav').isVisible())
   await audit(p, 'mobile navigation')
@@ -490,7 +687,7 @@ async function narrow() {
   await p.locator('nav a[href="#source"]').tap()
   await p.locator('.console').waitFor()
   await button(p.locator('.source'), 'Files').tap()
-  await p.getByRole('treeitem', { name: 'examples' }).tap()
+  await p.getByRole('treeitem', { name: 'examples', exact: true }).tap()
   await p.getByRole('treeitem', { name: 'SkySwitch.tsx' }).tap()
   await p.locator('.reader-code').waitFor()
   await audit(p, 'mobile reader')
@@ -533,8 +730,18 @@ async function offline() {
   assert.ok(
     (await readFile(await download.path())).equals(await readFile('dist/linework.zip'))
   )
+  await p.locator('nav a[href="#about"]').click()
+  const [loaders] = await Promise.all([
+    p.waitForEvent('download'),
+    p.getByRole('link', { name: 'animated SVGs' }).click(),
+  ])
+  assert.ok(
+    (await readFile(await loaders.path())).equals(await readFile('dist/linework-loaders.zip'))
+  )
   await p.close()
-  console.log('✓ Offline HTML, palette, local editor, source and identical kit download')
+  console.log(
+    '✓ Offline HTML, palette, local editor, source and identical kit and SVG downloads'
+  )
 }
 
 try {
@@ -544,9 +751,11 @@ try {
   await walkGallery(desktop)
   await studio(desktop)
   await source(desktop)
+  await styles(desktop)
   await desktop.close()
   await narrow()
   await offline()
+  await checkLoaderFiles()
   assert.deepEqual(errors, [])
   console.log('✓ Clean browser log and accessibility scans')
 } catch (e) {

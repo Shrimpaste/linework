@@ -3,6 +3,8 @@ import { FileTree, FloatingWindow } from '../kit'
 import { Icon } from '../kit/icons'
 import { MotionControls } from '../motion'
 import { Plate, catalog } from '../catalog'
+import { exampleFiles } from '../examples'
+import { useVariations } from '../Variations'
 import { Copy } from '../Copy'
 import { examplePath, readKit, sizeOf } from './bundle'
 import type { Bundle } from './bundle'
@@ -22,11 +24,13 @@ function Preview({
   close: () => void
 }) {
   const item = catalog[index]
+  const { selection } = useVariations()
+  const file = examplePath(item.id, selection[item.id] ?? 0)
   const show = (offset: number) => change((index + offset + catalog.length) % catalog.length)
   return (
     <div className="source-window">
       <FloatingWindow
-        title={item.id + '.tsx'}
+        title={file.split('/').at(-1)!}
         width={318}
         onClose={close}
         initialAlign="right"
@@ -44,7 +48,7 @@ function Preview({
             <button
               className="text-button"
               aria-label={'Open ' + item.name + ' example'}
-              onClick={() => open(examplePath(item.id))}
+              onClick={() => open(file)}
             >
               <Icon name="code" size={17} />
               {item.name}
@@ -80,7 +84,9 @@ function Workspace({
   const toggle = useRef<HTMLButtonElement>(null)
   const positions = useRef(new Map<string, ScrollToOptions>())
   const source = kit.files.get(path)
-  const sample = useMemo(() => catalog.findIndex((e) => examplePath(e.id) === path), [path])
+  const { select } = useVariations()
+  const file = useMemo(() => exampleFiles.find((f) => f.path === path), [path])
+  const sample = catalog.findIndex((item) => item.id === file?.id)
   const terminal = !path
   function open(next: string) {
     location.hash = 'source' + (next ? '/' + next : '')
@@ -102,7 +108,10 @@ function Workspace({
   }, [path])
   function reveal() {
     if (preview !== undefined) show(undefined)
-    else show(sample >= 0 ? sample : 1)
+    else {
+      if (file) select(file.id, file.index)
+      show(sample >= 0 ? sample : 1)
+    }
   }
 
   return (

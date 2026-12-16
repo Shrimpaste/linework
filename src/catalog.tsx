@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   Heart,
   Progress,
   Rating,
-  Rosette,
+  Loader,
   Segments,
   SendButton,
   SkySwitch,
@@ -13,7 +13,9 @@ import {
   SwatchSelect,
   TextField,
   TickBox,
+  variants,
 } from './kit'
+import { StyleStrip, useVariations } from './Variations'
 import { Icon } from './kit/icons'
 import { examples } from './examples'
 import { useMotion } from './motion'
@@ -25,16 +27,30 @@ type Entry = {
   name: string
   id: keyof typeof examples
   group: Exclude<Group, 'All'>
-  demo: () => ReactNode
+  demo: (props: { index: number }) => ReactNode
 }
 
-function SwitchExample() {
+function SwitchExample({ index }: { index: number }) {
   const [on, set] = useState(true)
-  return <SkySwitch label="Daylight" checked={on} onChange={set} />
+  return (
+    <SkySwitch
+      label="Daylight"
+      checked={on}
+      onChange={set}
+      variant={variants.SkySwitch[index]}
+    />
+  )
 }
-function SliderExample() {
+function SliderExample({ index }: { index: number }) {
   const [amount, set] = useState(63)
-  return <SpringSlider label="Amount" value={amount} onChange={set} />
+  return (
+    <SpringSlider
+      label="Amount"
+      value={amount}
+      onChange={set}
+      variant={variants.SpringSlider[index]}
+    />
+  )
 }
 function Checklist() {
   const [checked, set] = useState([true, false, false])
@@ -59,9 +75,9 @@ function TextExample() {
   const [text, set] = useState('')
   return <TextField label="Name" value={text} onChange={set} placeholder="Your name" />
 }
-function FavoriteExample() {
+function FavoriteExample({ index }: { index: number }) {
   const [value, set] = useState(true)
-  return <Heart checked={value} onChange={set} />
+  return <Heart checked={value} onChange={set} variant={variants.Heart[index]} />
 }
 function RatingExample() {
   const [stars, set] = useState(3)
@@ -84,48 +100,106 @@ function SwatchExample() {
     />
   )
 }
-function ProgressExample() {
+function ProgressExample({ index }: { index: number }) {
   const [percent, set] = useState(60)
   return (
     <button
       type="button"
-      className="progress-demo"
+      className="lw-advance"
       aria-label={'Advance progress, ' + percent + '%'}
       onClick={() => set(percent === 100 ? 0 : percent + 20)}
     >
-      <Progress value={percent} />
+      <Progress value={percent} variant={variants.Progress[index]} />
     </button>
   )
 }
-function SpinnerExample() {
+function SpinnerExample({ index }: { index: number }) {
   const { running } = useMotion()
   const [paused, set] = useState(!running)
+  const [offset, seek] = useState(0)
+  const drag = useRef({ x: 0, moved: false })
   useEffect(() => set(!running), [running])
+  function step(delta: number) {
+    set(true)
+    seek((n) => n + delta)
+  }
   return (
-    <button
-      type="button"
-      className="spin-demo"
-      aria-label={paused ? 'Resume spinner' : 'Pause spinner'}
-      aria-pressed={paused}
-      onClick={() => set(!paused)}
+    <div
+      className="spin-player"
+      role="group"
+      aria-label="Loader playback"
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+        e.preventDefault()
+        step(e.key === 'ArrowRight' ? 1 : -1)
+      }}
     >
-      <Rosette paused={paused} />
-      <span>
-        <Icon name={paused ? 'play' : 'pause'} size={16} />
-      </span>
-    </button>
+      <button
+        type="button"
+        className="spin-demo"
+        aria-label={paused ? 'Resume spinner' : 'Pause spinner'}
+        aria-pressed={paused}
+        aria-keyshortcuts="ArrowLeft ArrowRight"
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return
+          drag.current = { x: e.clientX, moved: false }
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerMove={(e) => {
+          if (!e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+          const frames = Math.trunc((e.clientX - drag.current.x) / 8)
+          if (!frames) return
+          drag.current.x += frames * 8
+          drag.current.moved = true
+          step(frames)
+        }}
+        onClick={(e) => {
+          if (!e.detail || !drag.current.moved) set(!paused)
+        }}
+      >
+        <Loader variant={variants.Loader[index]} paused={paused} frameOffset={offset} />
+        <span>
+          <Icon name={paused ? 'play' : 'pause'} size={16} />
+        </span>
+      </button>
+      {paused && (
+        <>
+          <button
+            type="button"
+            className="prev-frame"
+            aria-label="Previous loader frame"
+            onClick={() => step(-1)}
+          >
+            <Icon name="back" size={18} />
+          </button>
+          <button
+            type="button"
+            className="next-frame"
+            aria-label="Next loader frame"
+            onClick={() => step(1)}
+          >
+            <Icon name="arrow" size={18} />
+          </button>
+        </>
+      )}
+    </div>
   )
 }
 
 export const catalog: Entry[] = [
-  { name: 'Button', id: 'SendButton', group: 'Controls', demo: () => <SendButton /> },
+  {
+    name: 'Button',
+    id: 'SendButton',
+    group: 'Controls',
+    demo: ({ index }) => <SendButton variant={variants.SendButton[index]} />,
+  },
   { name: 'Switch', id: 'SkySwitch', group: 'Selection', demo: SwitchExample },
   { name: 'Slider', id: 'SpringSlider', group: 'Controls', demo: SliderExample },
   { name: 'File tree', id: 'FileTree', group: 'Tools', demo: TreeDemo },
   { name: 'Pixel type', id: 'PixelText', group: 'Tools', demo: PixelDemo },
   { name: 'Tool chain', id: 'ToolChain', group: 'Tools', demo: TraceDemo },
   { name: 'Checkbox', id: 'TickBox', group: 'Selection', demo: Checklist },
-  { name: 'Loader', id: 'Rosette', group: 'Feedback', demo: SpinnerExample },
+  { name: 'Loader', id: 'Loader', group: 'Feedback', demo: SpinnerExample },
   { name: 'Stepper', id: 'Stepper', group: 'Controls', demo: StepExample },
   { name: 'Text field', id: 'TextField', group: 'Controls', demo: TextExample },
   { name: 'Favorite', id: 'Heart', group: 'Feedback', demo: FavoriteExample },
@@ -140,12 +214,14 @@ export const catalog: Entry[] = [
 
 export function Plate({ item }: { item: Entry }) {
   const Demo = item.demo
+  const { selection } = useVariations()
   return (
     <div
       className="plate"
       style={{ backgroundColor: 'var(--stock-' + catalog.indexOf(item) + ')' }}
     >
-      <Demo />
+      <Demo index={selection[item.id] ?? 0} />
+      <StyleStrip id={item.id} label={item.name} />
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { kitUrl } from '../kitUrl.ts'
 export const sizeOf = (bytes: number) =>
   bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KiB'
 export const normalize = (word: string) => word.trim().toLowerCase().replace(/\s+/g, '')
-export const examplePath = (id: string) => 'src/examples/' + id + '.tsx'
+export { examplePath } from '../examples.ts'
 
 /** The viewer and the download button use the same archive. Never read a
  * path supplied by the console from the browser, disk or dev server. */
@@ -22,7 +22,9 @@ export async function readKit(signal?: AbortSignal) {
   }
   if (!files.has('src/kit/index.ts')) throw Error('Missing kit entry point.')
   const paths = Array.from(files.keys()).sort()
-  const examples = paths.filter((p) => p.startsWith('src/examples/'))
+  const examples = paths.filter(
+    (p) => p.startsWith('src/examples/') || p.startsWith('src/variants/')
+  )
   const digest = globalThis.crypto?.subtle
     ? await crypto.subtle.digest('SHA-256', data)
     : undefined

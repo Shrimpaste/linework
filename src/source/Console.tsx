@@ -5,6 +5,8 @@ import { Icon } from '../kit/icons'
 import { Copy } from '../Copy'
 import { useMotion } from '../motion'
 import { catalog } from '../catalog'
+import { choices } from '../examples'
+import { useVariations } from '../Variations'
 import { examplePath, matchFile, normalize, sizeOf } from './bundle'
 import type { Bundle } from './bundle'
 
@@ -63,7 +65,7 @@ const commands = [
   ['inspect', 'Read the kit'],
   ['ls', 'List files'],
   ['open <file>', 'View code'],
-  ['preview <name>', 'Open a component'],
+  ['preview <name> [style]', 'Open a component'],
   ['clear', 'Clear console'],
 ]
 function Help() {
@@ -80,6 +82,7 @@ function Help() {
 }
 
 export function Console({ kit, inspect, open, preview }: Props) {
+  const { select, selection } = useVariations()
   const { running } = useMotion()
   const [entries, change] = useState<Entry[]>(() => [
     { key: 0, command: 'inspect linework.zip', result: <Inspection kit={kit} open={open} /> },
@@ -122,9 +125,15 @@ export function Console({ kit, inspect, open, preview }: Props) {
     const [verb, ...rest] = command.split(/\s+/)
     const arg = rest.join(' ')
     let result: ReactNode
-    const example = catalog.find(
-      (c) => normalize(arg) === normalize(c.name) || normalize(arg) === normalize(c.id)
-    )
+    const matches = (name: string) =>
+      catalog.find(
+        (c) => normalize(name) === normalize(c.name) || normalize(name) === normalize(c.id)
+      )
+    const full = matches(arg)
+    const target = full ?? matches(rest.slice(0, -1).join(' '))
+    const index = target && !full ? choices(target.id).indexOf(rest.at(-1)!.toLowerCase()) : 0
+    const example = index < 0 ? undefined : target
+    const selected = full ? (selection[full.id] ?? 0) : index
     switch (verb.toLowerCase()) {
       case 'clear':
         change([])
@@ -164,7 +173,8 @@ export function Console({ kit, inspect, open, preview }: Props) {
         break
       }
       case 'open': {
-        const file = matchFile(kit.paths, arg) ?? (example && examplePath(example.id))
+        const file =
+          matchFile(kit.paths, arg) ?? (example && examplePath(example.id, selected))
         if (file) {
           open(file)
           result = (
@@ -177,11 +187,29 @@ export function Console({ kit, inspect, open, preview }: Props) {
       }
       case 'preview': {
         if (example) {
+          const path = examplePath(example.id, selected)
+          select(example.id, selected)
           preview(catalog.indexOf(example))
           result = (
-            <button onClick={() => open(examplePath(example.id))} className="console-link">
-              {example.id}.tsx
+            <button onClick={() => open(path)} className="console-link">
+              {path.split('/').at(-1)}
             </button>
+          )
+        } else if (target && choices(target.id).length) {
+          result = (
+            <div className="inline-files">
+              {choices(target.id).map((style, i) => (
+                <button
+                  key={style}
+                  onClick={() => {
+                    select(target.id, i)
+                    preview(catalog.indexOf(target))
+                  }}
+                >
+                  {style}
+                </button>
+              ))}
+            </div>
           )
         } else {
           result = (

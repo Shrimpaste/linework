@@ -43,20 +43,21 @@ const scripts = output.filter((o) => o.type === 'chunk')
 const styles = output.filter((o) => o.fileName.endsWith('.css'))
 assert.equal(scripts.length, 1)
 assert.equal(styles.length, 1)
-const zip = await readFile('dist/linework.zip')
-assert.ok(zip.equals(Buffer.from(find('linework.zip'))))
+const archives = []
+for (const name of ['linework', 'linework-loaders']) {
+  const file = name + '.zip'
+  const zip = await readFile('dist/' + file)
+  assert.ok(zip.equals(Buffer.from(find(file))))
+  archives.push(
+    '<meta name="' + name + '-archive" content="' + encoded('application/zip', zip) + '">'
+  )
+}
 const icon = encoded('image/svg+xml', await readFile('public/mark.svg'))
 const html = find('index.html')
-  .replace('./mark.svg', icon)
+  .replace(/\.\/mark\.svg(?:\?v=\d+)?/, icon)
   .replace(/<script type="module"[^>]*src="[^"]+"[^>]*><\/script>/, '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + styles[0].source + '</style>')
-  .replace(
-    '</head>',
-    () =>
-      '<meta name="linework-archive" content="' +
-      encoded('application/zip', zip) +
-      '"></head>'
-  )
+  .replace('</head>', () => archives.join('') + '</head>')
   .replace(
     '</body>',
     () =>

@@ -1,0 +1,76 @@
+/* Layouts used by the copyable examples. They do not depend on a page reset. */
+.lw-prompt {
+  color: var(--lw-paper, #faf9f5);
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 24px 10px;
+  background: var(--lw-coal, #22221f);
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  grid-template-rows: 54px 33px;
+  justify-items: center;
+  align-items: center;
+  gap: 18px;
+  cursor: text;
+}
+.lw-prompt > span {
+  display: inline-flex;
+  gap: 7px;
+  color: var(--lw-light, #eda385);
+  align-items: center;
+  padding: 6px 2px;
+  border-bottom: 1px solid #88847b;
+}
+.lw-prompt > span:focus-within {
+  border-color: var(--lw-light, #eda385);
+}
+.lw-prompt input {
+  width: 11ch;
+  font: 14px/1.35 var(--lw-mono, monospace);
+  border: none;
+  color: var(--lw-paper, #faf9f5);
+  background: none;
+  padding: 0;
+}
+.lw-prompt input:focus {
+  outline: none;
+}
+
+.lw-proof .lw-split-right {
+  background: var(--lw-coal, #22221f);
+  color: var(--lw-paper, #faf9f5);
+}
+.lw-proof .lw-divider::before {
+  background: var(--lw-paper, #faf9f5);
+}
+.lw-proof .lw-divider span {
+  outline: 1px solid var(--lw-paper, #faf9f5);
+}
+.lw-flower {
+  height: 58%;
+  width: 100%;
+}
+.lw-reel {
+  margin-inline: auto;
+  width: 235px;
+  max-width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.lw-reel > svg {
+  height: 74px;
+}
+.lw-reel .lw-frames {
+  width: 100%;
+}
+
+.lw-advance {
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 10px 0;
+}

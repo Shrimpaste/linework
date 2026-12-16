@@ -1,14 +1,11 @@
 import { Ink, Sketch } from './kit/Ink'
 import { hand } from './studies'
+import { mark } from './mark'
 
 export function Mark() {
   return (
     <Sketch className="mark" viewBox="0 0 44 44">
-      <Ink
-        width={3.5}
-        roughness={0.4}
-        d="M4 26C1 16 33 8 39 15C46 25 9 38 5 31C-3 20 23 2 29 5C39 10 20 43 15 39C5 34 8 4 14 5C15 5 41 33 35 36C28 41 5 16 7 11"
-      />
+      <Ink {...mark} />
     </Sketch>
   )
 }
