@@ -1,6 +1,8 @@
 import './linework.css'
 import './developer.css'
 import './windows.css'
+import './picker.css'
+export * from './Picker'
 export * from './Ink'
 export * from './Controls'
 export * from './Feedback'

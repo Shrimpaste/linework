@@ -1,6 +1,8 @@
 import type { SVGProps } from 'react'
 
 const symbols = {
+  bezier: 'M3 17Q12 -6 21 17M4 6h16M2 16h4v4H2zM18 16h4v4h-4zM10 4h4v4h-4z',
+  layers: 'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
   minus: 'M4 12h16',
   plus: 'M4 12h16M12 4v16',
   eye: 'M2 12C7 3 17 3 22 12 17 21 7 21 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',

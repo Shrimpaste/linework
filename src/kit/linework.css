@@ -125,19 +125,12 @@
 .lw-segments .lw-scribble { position:absolute; height:100%; left:0; top:0; transition:transform .35s cubic-bezier(.23,1.19,.35,1.13) }
 .lw-select { width:184px; position:relative; font-size:17px }
 .lw-select button { position:relative; width:100%; display:flex; height:57px; justify-content:space-between; align-items:center; padding:0 19px; isolation:isolate }
-.lw-select button span, .lw-options [role=option] { display:flex; align-items:center; gap:9px }
-.lw-select svg:not(.lw-fill) { width:26px; height:26px }
+.lw-select button span { display:flex; align-items:center; gap:9px }
+.lw-select button svg:not(.lw-fill),.lw-color-options .lw-option-mark svg { width:26px; height:26px }
 .lw-select .lw-caret { max-width:19px; transition: transform .23s }
 .lw-select button[aria-expanded=true] .lw-caret { transform:rotate(180deg) }
-.lw-options {
-  position:absolute; z-index:5; background:var(--lw-paper,#faf9f5); width:calc(100% - 6px); padding:5px;
-  left:3px; margin-top:4px; top:100%; border:2px solid currentColor; border-radius:8px;
-  box-shadow:2px 3px currentColor; animation:lw-in .17s ease-out;
-}
-.lw-options [role=option] { cursor:pointer; padding:6px 8px; border-radius:4px }
-.lw-options [role=option][data-focused=true] { background:rgba(0,0,0,.08) }
+.lw-select .lw-color-options { border:2px solid currentColor; border-radius:9px 12px 8px 11px; font-size:16px; box-shadow:1.5px 2px currentColor }
 @keyframes lw-spin { to { transform:rotate(360deg) } }
-@keyframes lw-in { from { opacity:.15; transform:translateY(5px) } }
 @keyframes lw-write { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
 @keyframes lw-pop {
   0% { transform:scale(.7); opacity:0 }

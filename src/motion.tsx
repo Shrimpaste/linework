@@ -1,5 +1,16 @@
 import { createContext, useContext } from 'react'
-import { Icon } from './kit/icons'
+import { Ink, Picker, Sketch } from './kit'
+
+const rates=[2,4,6,8,12,16].map((n,i)=>{
+  const count=i+2
+  const d=Array.from({length:count},(_,j)=>{
+    const x=4+j*4
+    return 'M'+x+' '+(13-j%2)+'L'+(x+3)+' '+(3+j%3)
+  }).join(' ')
+  return {value:n,label:n+' fps',icon:<Sketch viewBox="0 0 34 16" width="34" height="16">
+    <Ink d={d} width={1.85} seed={n} roughness={.32} still/>
+  </Sketch>}
+})
 
 type MotionState = { running: boolean; fps: number; toggle: () => void; change: (n:number) => void }
 export const MotionContext = createContext<MotionState>({ running:true, fps:8, toggle:()=>{}, change:()=>{} })
@@ -12,11 +23,7 @@ export function MotionControls() {
       <span className="switch-track"><span /></span>Line boil
     </button>
     <span className="sep" />
-    <label className="fps">
-      <span>{fps} fps</span><Icon name="down" size={14} />
-      <select aria-label="Frame rate" value={fps} onChange={e => change(Number(e.target.value))}>
-        {[2,4,6,8,12,16].map(n => <option key={n} value={n}>{n} fps</option>)}
-      </select>
-    </label>
+    <Picker label="Frame rate" className="fps" menuClass="rate-options" align="center"
+      options={rates} value={fps} onChange={change} />
   </div>
 }

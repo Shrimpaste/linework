@@ -17,6 +17,7 @@ Wrap components in `<LineworkProvider fps={8}>`. Pass `running={false}` to stop 
 - `FloatingWindow` needs a positioned parent with a size. Drag the title or focus it and move with arrow keys.
 - `SplitView` clips two equal-sized layers called before and after. Set the parent's height, provide a value between 0 and 100 and handle onChange.
 - `FrameStrip` accepts count, a zero-based value, onChange and an optional renderFrame callback.
+- `Picker` is the menu primitive behind SwatchSelect and the studio menus. Supply a label, value, onChange and options with a value, label and optional icon. Set align to start, center or end. Arrow keys, type-ahead, Enter and Escape are supported.
 
 To customize, set --lw-ink, --lw-paper, --lw-accent, --lw-light, --lw-sun, --lw-font, --lw-mono and --lw-serif on an ancestor. Keep appropriate contrast.
 

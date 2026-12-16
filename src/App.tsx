@@ -9,7 +9,8 @@ import { example } from './examples'
 import type { Group } from './catalog'
 import { getPalette, setPalette } from './palettes'
 import { PaletteMenu } from './PaletteMenu'
-import { Playground } from './Playground'
+import { Studio } from './studio/Studio'
+import { Copy } from './Copy'
 
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -29,33 +30,13 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
 
 function Detail({ entry, close }: { entry: typeof catalog[number]; close:()=>void }) {
   const source = example(entry.id)
-  const [copied,setCopied] = useState(false)
-  const code = useRef<HTMLElement>(null)
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(source)
-      setCopied(true)
-    } catch {
-      const range = document.createRange()
-      range.selectNodeContents(code.current!)
-      const selection = window.getSelection()
-      selection?.removeAllRanges()
-      selection?.addRange(range)
-      setCopied(document.execCommand('copy'))
-    }
-  }
-  useEffect(() => {
-    if (!copied) return
-    const id = setTimeout(()=>setCopied(false),2000)
-    return () => clearTimeout(id)
-  }, [copied])
   return <Dialog title={entry.name} close={close}>
     <Plate item={entry} />
     <div className="snippet-tools">
       <span>React</span>
-      <button className="text-button" onClick={copy}><Icon name={copied?'check':'copy'} size={16}/>{copied?'Copied':'Copy code'}</button>
+      <Copy text={source} label="Copy code" />
     </div>
-    <pre><code ref={code}>{source}</code></pre>
+    <pre><code>{source}</code></pre>
   </Dialog>
 }
 
@@ -98,7 +79,7 @@ function Gallery() {
 }
 
 export function App() {
-  const [playground,setPlayground] = useState(location.hash === '#playground')
+  const [playground,setPlayground] = useState(['#studio','#playground'].includes(location.hash))
   const [palette,changePalette] = useState(getPalette)
   const [about,setAbout] = useState(false)
   const [fps,change] = useState(8)
@@ -108,7 +89,7 @@ export function App() {
   const [menu,setMenu] = useState(false)
   useEffect(() => {
     const hash = () => {
-      setPlayground(location.hash === '#playground')
+      setPlayground(['#studio','#playground'].includes(location.hash))
       setMenu(false)
       setAbout(false)
       window.scrollTo(0,0)
@@ -133,7 +114,7 @@ export function App() {
           <a href="#components" className="brand" onClick={()=>{setMenu(false);window.scrollTo(0,0)}}><Mark/>Linework</a>
           <nav className={menu?'open':''} onClick={()=>setMenu(false)} aria-label="Main navigation">
             <a href="#components" aria-current={!playground?'page':undefined}>Components{!playground&&<Underline short />}</a>
-            <a href="#playground" aria-current={playground?'page':undefined}>Playground{playground&&<Underline short />}</a>
+            <a href="#studio" aria-current={playground?'page':undefined}>Studio{playground&&<Underline short />}</a>
             <button onClick={()=>setAbout(true)}>About</button>
           </nav>
           <div className="head-actions">
@@ -143,7 +124,7 @@ export function App() {
           </div>
         </header>
         <div hidden={playground}><Gallery /></div>
-        <div hidden={!playground}><Playground /></div>
+        <div hidden={!playground}><Studio active={playground} theme={palette}/></div>
         <footer><a href="#components" className="brand" onClick={()=>window.scrollTo(0,0)}><Mark/>Linework</a>
           <button className="text-button" onClick={()=>window.scrollTo({top:0,behavior:systemReduced?'instant':'smooth'})}>
             Back to top <Icon name="arrow" size={15}/></button>
@@ -153,7 +134,7 @@ export function App() {
         <div className="about">
           <p>Linework is a set of {catalog.length} React components for drawing and working with code.</p>
           <p>Line boil comes from redrawing a stroke with small changes in pressure and position. Switch it off to hold the lines still.</p>
-          <p>Try any control, then select its name to copy the example. In the <a href="#playground">playground</a>, you can draw and export your own SVG.</p>
+          <p>Try any control, then select its name to copy the example. In <a href="#studio">Studio</a>, you can edit a drawing, inspect its pixels and export an SVG.</p>
           <hr />
           <p>Independent work inspired by the illustrations in <a href="https://assets.claude.com/ea738626e8e62361b11c53310fcbe4067e34f314.pdf#page=7" target="_blank" rel="noreferrer">Claude Cowork</a> and <a href="https://www.anthropic.com/research" target="_blank" rel="noreferrer">Anthropic Research</a>.</p>
         </div>

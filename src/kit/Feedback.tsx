@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
+import { Picker } from './Picker'
 import { Ink, Paper, Sketch } from './Ink'
 import { oval, smoothPath } from './pen'
 import type { Point } from './pen'
@@ -98,61 +99,19 @@ export function Segments({ options, value, onChange, label }: {
 export function SwatchSelect({ options, value, onChange, label }: {
   options: Record<string, string>; value: string; onChange: (value: string) => void; label: string
 }) {
-  const [open, setOpen] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const names = Object.keys(options)
-  const [cursor,setCursor] = useState(0)
-  const id = useId()
-  useEffect(() => {
-    if (!open) return
-    const close = (ev: PointerEvent) => { if (!root.current?.contains(ev.target as Node)) setOpen(false) }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [open])
-  function choose(key: string) {
-    if (key in options) onChange(key)
-    setOpen(false)
-    trigger.current?.focus({preventScroll:true})
-  }
-  function chip(key: string) {
-    return <><Sketch viewBox="0 0 30 30"><Paper d={oval(15,15,10.5,11)} color={options[key]} seed={3} /></Sketch>{key}</>
-  }
+  const chip = (key:string) => <Sketch viewBox="0 0 30 30">
+    <Paper d={oval(15,15,10.5,11)} color={options[key]} seed={3}/>
+  </Sketch>
   const frame = 'M12 5L170 4 Q177 4 177 12L176 44Q176 51 168 51L11 51 Q4 51 4 43 L4 12 Q4 5 12 5Z'
-  return <div className="lw lw-select" ref={root} onBlur={ev => {
-    if (!ev.currentTarget.contains(ev.relatedTarget)) setOpen(false)
-  }}>
-    <button type="button" ref={trigger} role="combobox" aria-label={label}
-      aria-expanded={open} aria-controls={id} aria-activedescendant={open ? id + cursor : undefined}
-      onClick={() => { setCursor(names.indexOf(value)); setOpen(!open) }}
-      onKeyDown={ev => {
-        const k = ev.key
-        if (k === 'Escape' && open) {
-          ev.stopPropagation()
-          ev.preventDefault()
-          setOpen(false)
-        } else if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End') {
-          ev.preventDefault()
-          setCursor(k === 'Home' ? 0 : k === 'End' ? names.length - 1 : ((open ? cursor : names.indexOf(value)) + (k === 'ArrowUp' ? -1 : 1) + names.length) % names.length)
-          setOpen(true)
-        } else if (open && (k === 'Enter' || k === ' ')) {
-          ev.preventDefault()
-          choose(names[cursor])
-        } else if (k.length === 1 && /[a-z]/i.test(k)) {
-          const index = names.findIndex(name => name.toLowerCase().startsWith(k.toLowerCase()))
-          if (index >= 0) { setOpen(true); setCursor(index) }
-        }
-      }}>
+  return <div className="lw lw-select">
+    <Picker label={label} value={value} onChange={onChange} align="center" menuClass="lw-color-options"
+      options={Object.keys(options).map(key=>({label:key,value:key,icon:chip(key)}))}>
       <Sketch className="lw-fill" viewBox="0 0 181 56" preserveAspectRatio="none">
-        <Paper d={frame} color={cream} seed={30} />
-        <Ink d={frame} width={2.45} seed={30} />
+        <Paper d={frame} color={cream} seed={30}/>
+        <Ink d={frame} width={2.45} seed={30}/>
       </Sketch>
-      <span>{chip(value)}</span>
+      <span>{options[value] && chip(value)}{value}</span>
       <Sketch className="lw-caret" viewBox="0 0 24 24"><Ink width={2.6} d="M4 9L12 16L20 9" roughness={.6}/></Sketch>
-    </button>
-    <div hidden={!open} role="listbox" id={id} aria-label={label} className="lw-options">
-      {names.map((key,i) => <div key={key} role="option" id={id+i} aria-selected={key===value} data-focused={i===cursor}
-        onPointerMove={() => setCursor(i)} onMouseDown={e => e.preventDefault()} onClick={() => choose(key)}>{chip(key)}</div>)}
-    </div>
+    </Picker>
   </div>
 }

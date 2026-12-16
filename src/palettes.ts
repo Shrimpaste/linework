@@ -35,7 +35,7 @@ export type Palette = keyof typeof palettes
 export type Color = 'ink' | 'paper' | 'accent' | 'signal' | 'pink' | 'leaf' | 'mist'
 export const paletteKeys = ['clay','pine','indigo'] as const
 export const toneNames: Record<Color,string> = {
-  ink:'Ink', paper:'Paper', accent:'Accent', signal:'Highlight', pink:'Rose', leaf:'Leaf', mist:'Mist',
+  ink:'Black', paper:'Paper', accent:'Accent', signal:'Highlight', pink:'Rose', leaf:'Leaf', mist:'Mist',
 }
 
 export function paletteFromUrl(): Palette | undefined {
