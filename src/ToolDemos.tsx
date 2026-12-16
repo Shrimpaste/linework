@@ -55,13 +55,13 @@ const pixelPath = gridFlower.map((row,y)=>Array.from(row).map((c,x)=>c==='1'?'M'
 export function Flower({ pixel = false }: {pixel?: boolean}) {
   if (pixel) return <Sketch viewBox="-2 -1 23 19" className="demo-flower" shapeRendering="crispEdges">
     <path d={pixelPath} fill="currentColor" />
-    <path d="M8 5H11V7H8Z" fill="#d97757"/>
+    <path d="M8 5H11V7H8Z" fill="var(--signal)"/>
   </Sketch>
   return <Sketch className="demo-flower" viewBox="0 0 158 136">
     <Ink d={stem} width={3.5} />
-    <Paper d={flower} color="#faf9f5" />
+    <Paper d={flower} color="var(--paper)" />
     <Ink d={flower} width={3.6} seed={2} />
-    <Paper d={oval(77,51,9,9.5)} color="#d97757" />
+    <Paper d={oval(77,51,9,9.5)} color="var(--signal)" />
   </Sketch>
 }
 
@@ -75,7 +75,7 @@ export function WindowDemo() {
     <FloatingWindow title="Ink.svg" width={222}>
       <div className="mini-print">
         <Sketch viewBox="0 0 180 80">
-          <Paper d={oval(107,33,29,28)} color="#d97757"/>
+          <Paper d={oval(107,33,29,28)} color="var(--signal)"/>
           <Ink d="M13 55 C49 75 65 12 45 33 C27 52 67 69 100 16 C125 -10 64 88 117 50 Q136 36 159 35" width={3.6} roughness={.72} />
         </Sketch>
       </div>

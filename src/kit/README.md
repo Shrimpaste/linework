@@ -18,6 +18,6 @@ Wrap components in `<LineworkProvider fps={8}>`. Pass `running={false}` to stop 
 - `SplitView` clips two equal-sized layers called before and after. Set the parent's height, provide a value between 0 and 100 and handle onChange.
 - `FrameStrip` accepts count, a zero-based value, onChange and an optional renderFrame callback.
 
-To customize, set --lw-ink, --lw-paper, --lw-clay, --lw-font and --lw-serif on an ancestor. Keep appropriate contrast.
+To customize, set --lw-ink, --lw-paper, --lw-accent, --lw-light, --lw-sun, --lw-font, --lw-mono and --lw-serif on an ancestor. Keep appropriate contrast.
 
 Ink, Paper and Sketch are available for custom illustrations. Paths support absolute M, L, H, V, Q, C and Z commands. Use mode="line" to animate a stroke with pathLength and stroke-dashoffset. Default ink produces variable-width outlines.

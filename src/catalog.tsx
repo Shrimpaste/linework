@@ -12,7 +12,6 @@ type Entry = {
   name: string
   id: keyof typeof examples
   group: Exclude<Group,'All'>
-  color: string
   demo: () => ReactNode
 }
 
@@ -69,27 +68,27 @@ function SpinnerExample() {
 }
 
 export const catalog: Entry[] = [
-  { name:'Button', id:'SendButton', group:'Controls', color:'#efc5af', demo: () => <SendButton /> },
-  { name:'Switch', id:'SkySwitch', group:'Selection', color:'#c2d5cf', demo: SwitchExample },
-  { name:'Slider', id:'SpringSlider', group:'Controls', color:'#cecee6', demo: SliderExample },
-  { name:'File tree', id:'FileTree', group:'Tools', color:'#e9e4db', demo: TreeDemo },
-  { name:'Pixel type', id:'PixelText', group:'Tools', color:'#22221f', demo: PixelDemo },
-  { name:'Tool chain', id:'ToolChain', group:'Tools', color:'#e5dfc6', demo: TraceDemo },
-  { name:'Checkbox', id:'TickBox', group:'Selection', color:'#e6dfd1', demo: Checklist },
-  { name:'Loader', id:'Rosette', group:'Feedback', color:'#e69c7e', demo: SpinnerExample },
-  { name:'Stepper', id:'Stepper', group:'Controls', color:'#e8dbab', demo: StepExample },
-  { name:'Text field', id:'TextField', group:'Controls', color:'#c7d6e4', demo: TextExample },
-  { name:'Favorite', id:'Heart', group:'Feedback', color:'#e7d1cc', demo: FavoriteExample },
-  { name:'Rating', id:'Rating', group:'Feedback', color:'#d3dac1', demo: RatingExample },
-  { name:'Window', id:'FloatingWindow', group:'Tools', color:'#d0c9df', demo: WindowDemo },
-  { name:'Split view', id:'SplitView', group:'Tools', color:'#eac6ab', demo: SplitDemo },
-  { name:'Frame strip', id:'FrameStrip', group:'Tools', color:'#c7d9d5', demo: ReelDemo },
-  { name:'Segmented control', id:'Segments', group:'Selection', color:'#e6d4b8', demo: ModeExample },
-  { name:'Select', id:'SwatchSelect', group:'Selection', color:'#cccfbd', demo: SwatchExample },
-  { name:'Progress', id:'Progress', group:'Feedback', color:'#d4c9da', demo: ProgressExample },
+  { name:'Button', id:'SendButton', group:'Controls', demo: () => <SendButton /> },
+  { name:'Switch', id:'SkySwitch', group:'Selection', demo: SwitchExample },
+  { name:'Slider', id:'SpringSlider', group:'Controls', demo: SliderExample },
+  { name:'File tree', id:'FileTree', group:'Tools', demo: TreeDemo },
+  { name:'Pixel type', id:'PixelText', group:'Tools', demo: PixelDemo },
+  { name:'Tool chain', id:'ToolChain', group:'Tools', demo: TraceDemo },
+  { name:'Checkbox', id:'TickBox', group:'Selection', demo: Checklist },
+  { name:'Loader', id:'Rosette', group:'Feedback', demo: SpinnerExample },
+  { name:'Stepper', id:'Stepper', group:'Controls', demo: StepExample },
+  { name:'Text field', id:'TextField', group:'Controls', demo: TextExample },
+  { name:'Favorite', id:'Heart', group:'Feedback', demo: FavoriteExample },
+  { name:'Rating', id:'Rating', group:'Feedback', demo: RatingExample },
+  { name:'Window', id:'FloatingWindow', group:'Tools', demo: WindowDemo },
+  { name:'Split view', id:'SplitView', group:'Tools', demo: SplitDemo },
+  { name:'Frame strip', id:'FrameStrip', group:'Tools', demo: ReelDemo },
+  { name:'Segmented control', id:'Segments', group:'Selection', demo: ModeExample },
+  { name:'Select', id:'SwatchSelect', group:'Selection', demo: SwatchExample },
+  { name:'Progress', id:'Progress', group:'Feedback', demo: ProgressExample },
 ]
 
 export function Plate({ item }: { item: Entry }) {
   const Demo = item.demo
-  return <div className="plate" style={{ backgroundColor:item.color }}><Demo /></div>
+  return <div className="plate" style={{ backgroundColor:'var(--stock-'+catalog.indexOf(item)+')' }}><Demo /></div>
 }

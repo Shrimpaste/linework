@@ -16,7 +16,7 @@
 }
 .lw-divider:hover span { transform:scale(1.06) }
 .lw-divider:focus-visible { outline:0 }
-.lw-divider:focus-visible span { outline:2px solid var(--lw-clay,#ce6041); outline-offset:3px }
+.lw-divider:focus-visible span { outline:2px solid var(--lw-accent,#bf563a); outline-offset:3px }
 .lw-frames {
   display:flex; gap:5px; align-items:stretch;
   font:11px/1.2 var(--lw-mono,monospace);

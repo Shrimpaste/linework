@@ -4,7 +4,7 @@ import { oval, smoothPath } from './pen'
 import type { Point } from './pen'
 
 const cream = 'var(--lw-paper, #faf9f5)'
-const clay = 'var(--lw-clay, #d97757)'
+const accent = 'var(--lw-accent, #cc6040)'
 const heart = 'M53 84C43 76 9 54 9 31C9 8 40 2 52 27C66 -1 97 11 96 34C94 53 68 76 53 84Z'
 
 export function Heart({ checked, onChange, label = 'Favorite' }: {
@@ -13,7 +13,7 @@ export function Heart({ checked, onChange, label = 'Favorite' }: {
   return <button className="lw lw-heart" type="button" aria-label={label} aria-pressed={checked} onClick={() => onChange(!checked)}>
     <Sketch viewBox="0 0 106 96">
       <g className="lw-heart-shape">
-        <Paper d={heart} color={checked ? clay : cream} width={4} seed={17} />
+        <Paper d={heart} color={checked ? accent : cream} width={4} seed={17} />
         <Ink d={heart} width={4.25} seed={17} />
         <Ink d="M23 34Q22 26 30 24" color={checked ? cream : 'currentColor'} width={3.3} seed={8} />
       </g>

@@ -1,5 +1,5 @@
-import { Ink, Paper, Sketch } from './kit/Ink'
-import { oval } from './kit/pen'
+import { Ink, Sketch } from './kit/Ink'
+import { hand } from './studies'
 
 export function Mark() {
   return <Sketch className="mark" viewBox="0 0 44 44">
@@ -13,40 +13,14 @@ export function Underline({ short = false }: { short?: boolean }) {
   </Sketch>
 }
 
-const circle = 'M56 178C56 112 102 53 179 50C247 46 297 92 300 156C304 221 250 285 191 286C116 289 56 247 56 178Z'
-const loops = 'M9 266C66 277 157 205 120 182C83 159 53 268 143 235C242 199 271 60 200 94C142 122 97 291 218 230C251 213 236 258 265 257'
-const paper = '#faf9f5'
-const indexFinger = 'M577 187 C541 176 522 131 482 117 C454 108 406 92 377 96 C364 98 357 102 346 113 L309 151 C290 171 309 195 332 177 L374 142 L409 161'
-const palm = 'M359 191 C342 198 330 213 341 225 C349 236 369 230 377 223 C365 235 371 255 393 252 C391 268 403 278 420 279 C445 281 459 273 478 278 Q499 284 525 310'
-const thumb = 'M463 212 Q442 199 428 181 C411 159 392 142 375 155 C355 169 380 197 397 215 C412 232 415 248 432 254'
-
 export function Artwork() {
   return <div className="artwork" aria-hidden="true">
-    <Sketch viewBox="0 0 604 348">
-      <Paper d={circle} color="var(--clay)" width={7} roughness={.74} seed={6} />
-      <path d={circle} fill="url(#print)" />
-      <g className="flecks">
-        <Ink d="M83 51 L68 31 M112 40 Q110 30 115 17 M62 74 L38 68" width={5.9} seed={5} taper={.3} />
-        <Paper d="M274 40 Q295 40 300 20 Q299 39 314 45 Q296 45 291 64 Q291 46 274 40Z" roughness={.54} />
-        <Ink d="M563 114 L581 98 M573 136 Q582 133 596 135" width={5.8} seed={16} />
-      </g>
-      <Ink className="drawn-loop" d={loops} width={7.25} seed={25} taper={.42} />
-      <g>
-        <Paper color={paper} d={indexFinger + ' ' + palm.replace('M','L') + ' L577 187Z'} />
-        <Ink d={indexFinger} width={7.4} seed={19} />
-        <Ink d={palm} width={7} seed={8} />
-        <Ink d="M376 224 L392 214 M393 252 Q400 252 409 245" width={6} seed={18} />
-        <Paper color={paper} d="M265 257L296 196L466 24 Q475 14 495 37 Q503 45 498 51 L326 225Z" />
-        <Ink width={7.2} d="M265 257 L296 196 L466 24 Q475 14 495 37 Q503 45 498 51 L326 225 L265 257Z" seed={11} />
-        <Paper d="M265 257 L278 232 L291 243Z" />
-        <Ink d="M295 196 Q319 198 326 225 M311 205 L458 54 M450 40 Q470 45 481 68" seed={4} width={5.4} />
-        <Paper color={paper} d={thumb + ' L467 234Z'} />
-        <Ink d={thumb} width={7.9} seed={13} />
-      </g>
-      <g className="flecks">
-        <Paper d={oval(331,293,4)} />
-        <Ink d="M350 276 Q363 283 366 295 M309 281L307 297" seed={21} width={5.6} />
-      </g>
+    <Sketch viewBox="58 36 604 348">
+      {hand.layers.map(l=><g key={l.name}>
+        {l.paths.map(({knockout,...p},i)=>
+          <Ink key={i} {...p} color={knockout?'var(--paper)':'var(--'+l.color+')'}/>)}
+        {l.name==='Disc' && <path d={l.paths[0].d} fill="url(#print)" />}
+      </g>)}
     </Sketch>
   </div>
 }

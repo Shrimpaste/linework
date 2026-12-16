@@ -3,7 +3,7 @@ import { Ink, Paper, Sketch } from './Ink'
 import { oval } from './pen'
 
 const cream = 'var(--lw-paper, #faf9f5)'
-const clay = 'var(--lw-clay, #d97757)'
+const sun = 'var(--lw-sun, #d97757)'
 
 type ToggleProps = { checked: boolean; onChange: (checked: boolean) => void; label: string }
 type NumberProps = { value: number; onChange: (value: number) => void; label: string }
@@ -59,7 +59,7 @@ export function SkySwitch({ checked, onChange, label }: ToggleProps) {
       </g>
       <g className="lw-orb">
         <g className="lw-sun">
-          <Paper d={oval(42,41,17.8,18.6)} color={clay} seed={18} />
+          <Paper d={oval(42,41,17.8,18.6)} color={sun} seed={18} />
           <Ink d={oval(42,41,17.8,18.6)} width={2.3} seed={18} roughness={.6} />
           <Ink d="M42 14L42 19 M55 18L53 22 M65 28L61 30 M69 41L64 41 M65 55L61 52 M54 64L52 60 M41 68L41 63 M28 64L30 60 M19 54L23 52 M15 41L20 41 M19 27L23 30 M28 18L31 22" width={2.7} roughness={.47} seed={5} />
         </g>

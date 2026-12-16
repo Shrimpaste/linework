@@ -27,7 +27,7 @@
 .lw-tree-row svg, .lw-step-name svg { display:block; flex:none; color:inherit; opacity:.72 }
 .lw-tree-row:hover { background:color-mix(in srgb,currentColor 5%,transparent) }
 .lw-tree-row[aria-selected=true] { background:color-mix(in srgb,currentColor 9%,transparent); font-weight:540 }
-.lw-tree-row[aria-selected=true] svg { color:var(--lw-clay,#bf563a); opacity:1 }
+.lw-tree-row[aria-selected=true] svg { color:var(--lw-accent,#bf563a); opacity:1 }
 .lw-tree-row:focus-visible, .lw-step-name:focus-visible { outline:1.5px solid currentColor; outline-offset:-2px }
 .lw-spacer { flex:none; width:13px }
 .lw-twist { transition: transform .24s var(--ease) }
@@ -60,7 +60,7 @@
 button.lw-step-name { cursor:pointer }
 button.lw-step-name:hover .lw-twist { opacity:1 }
 .lw-node { display:inline-block; flex:none; width:7px; height:7px; margin:0 3px; border-radius:50%; background:currentColor }
-.lw-step[data-state=working] .lw-node { background:var(--lw-clay,#d97757); animation:lw-pulse .92s ease-in-out infinite alternate }
+.lw-step[data-state=working] .lw-node { background:var(--lw-accent,#bf563a); animation:lw-pulse .92s ease-in-out infinite alternate }
 .lw-step[data-state=error] .lw-node { background:#c34e2e }
 .lw-result, .lw-detail { font: .88em/1.55 var(--lw-mono,monospace); margin:0 0 10px 22px; overflow-wrap:anywhere }
 .lw-result { color:color-mix(in srgb,currentColor 78%,transparent) }

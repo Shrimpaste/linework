@@ -7,6 +7,8 @@ import { MotionContext, MotionControls } from './motion'
 import { catalog, groups, Plate } from './catalog'
 import { example } from './examples'
 import type { Group } from './catalog'
+import { getPalette, setPalette } from './palettes'
+import { PaletteMenu } from './PaletteMenu'
 import { Playground } from './Playground'
 
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
@@ -97,6 +99,7 @@ function Gallery() {
 
 export function App() {
   const [playground,setPlayground] = useState(location.hash === '#playground')
+  const [palette,changePalette] = useState(getPalette)
   const [about,setAbout] = useState(false)
   const [fps,change] = useState(8)
   const systemReduced = useReducedMotion()
@@ -110,8 +113,17 @@ export function App() {
       setAbout(false)
       window.scrollTo(0,0)
     }
+    const navigate = () => {
+      const value = getPalette()
+      changePalette(value)
+      setPalette(value)
+    }
     window.addEventListener('hashchange',hash)
-    return () => window.removeEventListener('hashchange',hash)
+    window.addEventListener('popstate',navigate)
+    return () => {
+      window.removeEventListener('hashchange',hash)
+      window.removeEventListener('popstate',navigate)
+    }
   },[])
   return <MotionContext.Provider value={{running,fps,toggle:()=>setMotion(!running),change}}>
     <LineworkProvider fps={fps} running={running}>
@@ -124,8 +136,11 @@ export function App() {
             <a href="#playground" aria-current={playground?'page':undefined}>Playground{playground&&<Underline short />}</a>
             <button onClick={()=>setAbout(true)}>About</button>
           </nav>
+          <div className="head-actions">
+          <PaletteMenu value={palette} change={changePalette}/>
           <a href="./linework.zip" className="solid download" download="linework.zip"><Icon name="download" size={17}/>Download kit</a>
           <button className="quiet-icon menu" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-label="Menu"><Icon name={menu?'close':'menu'} size={22}/></button>
+          </div>
         </header>
         <div hidden={playground}><Gallery /></div>
         <div hidden={!playground}><Playground /></div>

@@ -35,7 +35,7 @@ export function PixelText({ text, pixel = 5, cursor = false }: { text: string; p
   return <svg className="lw-pixels" role="img" aria-label={text || 'Empty'}
     viewBox={'0 0 ' + w + ' 7'} width={w*pixel} height={7*pixel} shapeRendering="crispEdges">
     <path fill="currentColor" d={path} />
-    {cursor && <path className="lw-cursor" d={'M'+(w-5)+' 6h5v1h-5z'} fill="var(--lw-clay, #d97757)"/>}
+    {cursor && <path className="lw-cursor" d={'M'+(w-5)+' 6h5v1h-5z'} fill="var(--lw-light, #eda385)"/>}
   </svg>
 }
 
