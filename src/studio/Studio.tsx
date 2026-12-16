@@ -185,7 +185,7 @@ export function Studio({theme,active}:{theme:Palette;active:boolean}) {
     </div>
     <div className="workbench" data-panel={panel}>
       <div className="bench-bar">
-        <Picker className="sketch-choice" menuClass="sketch-options" label="Drawing" value={chosen} onChange={switchStudy}
+        <Picker inline className="sketch-choice" menuClass="sketch-options" label="Drawing" value={chosen} onChange={switchStudy}
           options={studies.map((s,i)=>({
             label:s.name+'.svg',value:i,icon:<DrawingIcon layers={selectedDrawing(books[i]).layers}/>
           }))}>

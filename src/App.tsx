@@ -87,6 +87,33 @@ export function App() {
   const [motion,setMotion] = useState<boolean>()
   const running = motion ?? !systemReduced
   const [menu,setMenu] = useState(false)
+  const header=useRef<HTMLElement>(null)
+  const menuButton=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    if(!menu) return
+    const outside=(ev:Event)=>{
+      const target=ev.target as Element
+      if (!header.current?.contains(target) || target.closest('.palette-menu,.download')) setMenu(false)
+    }
+    const escape=(ev:KeyboardEvent)=>{
+      if (ev.key==='Escape') {
+        setMenu(false)
+        menuButton.current?.focus({preventScroll:true})
+      }
+    }
+    const large=window.matchMedia('(min-width:831px)')
+    const close=()=>setMenu(false)
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('focusin',outside)
+    document.addEventListener('keydown',escape)
+    large.addEventListener('change',close)
+    return ()=>{
+      document.removeEventListener('pointerdown',outside)
+      document.removeEventListener('focusin',outside)
+      document.removeEventListener('keydown',escape)
+      large.removeEventListener('change',close)
+    }
+  },[menu])
   useEffect(() => {
     const hash = () => {
       setPlayground(['#studio','#playground'].includes(location.hash))
@@ -110,17 +137,26 @@ export function App() {
     <LineworkProvider fps={fps} running={running}>
       <PrintGrain />
       <div className="shell">
-        <header className="site-header">
+        <header ref={header} className="site-header" data-open={menu}>
           <a href="#components" className="brand" onClick={()=>{setMenu(false);window.scrollTo(0,0)}}><Mark/>Linework</a>
-          <nav className={menu?'open':''} onClick={()=>setMenu(false)} aria-label="Main navigation">
-            <a href="#components" aria-current={!playground?'page':undefined}>Components{!playground&&<Underline short />}</a>
-            <a href="#studio" aria-current={playground?'page':undefined}>Studio{playground&&<Underline short />}</a>
-            <button onClick={()=>setAbout(true)}>About</button>
-          </nav>
+          <div className="nav-shelf" id="navigation">
+            <nav onClick={()=>setMenu(false)} aria-label="Main navigation">
+              <a href="#components" aria-current={!playground?'page':undefined}><span>Components{!playground&&<Underline short />}</span></a>
+              <a href="#studio" aria-current={playground?'page':undefined}><span>Studio{playground&&<Underline short />}</span></a>
+              <button onClick={()=>setAbout(true)}><span>About</span></button>
+            </nav>
+          </div>
           <div className="head-actions">
           <PaletteMenu value={palette} change={changePalette}/>
           <a href="./linework.zip" className="solid download" download="linework.zip"><Icon name="download" size={17}/>Download kit</a>
-          <button className="quiet-icon menu" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-label="Menu"><Icon name={menu?'close':'menu'} size={22}/></button>
+          <button ref={menuButton} className="menu" onClick={ev=>{
+            setMenu(!menu)
+            if (!menu && !ev.detail) requestAnimationFrame(()=>header.current?.querySelector<HTMLElement>('nav a')?.focus({preventScroll:true}))
+          }} aria-expanded={menu} aria-controls="navigation" aria-label="Menu">
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24">
+              <path d="M3 8H21"/><path d="M3 16H21"/>
+            </svg>
+          </button>
           </div>
         </header>
         <div hidden={playground}><Gallery /></div>

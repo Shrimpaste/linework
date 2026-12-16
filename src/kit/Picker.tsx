@@ -7,12 +7,12 @@ type Option<T> = { value:T; label:string; icon?:ReactNode }
 export type PickerProps<T extends string|number> = {
   label:string; value:T; onChange:(value:T)=>void; options:Option<T>[]
   className?:string; menuClass?:string; align?:'start'|'center'|'end'
-  children?:ReactNode
+  children?:ReactNode; inline?:boolean
 }
 
 /** The trigger retains keyboard focus. A manual popover can escape a
  * scrolling sidebar, clipped window, or card without losing its theme. */
-export function Picker<T extends string|number>({label,value,onChange,options,className='',menuClass='',align='start',children}:PickerProps<T>) {
+export function Picker<T extends string|number>({label,value,onChange,options,className='',menuClass='',align='start',children,inline=false}:PickerProps<T>) {
   const id=useId()
   const trigger=useRef<HTMLButtonElement>(null)
   const menu=useRef<HTMLDivElement>(null)
@@ -32,8 +32,9 @@ export function Picker<T extends string|number>({label,value,onChange,options,cl
     const button=trigger.current
     const box=menu.current
     if(!open || !box || !button) return
-    box.showPopover?.()
+    if(!inline) box.showPopover?.()
     const place=()=>{
+      if(inline) return
       const rect=button.getBoundingClientRect()
       const width=document.documentElement.clientWidth
       const height=window.innerHeight
@@ -55,8 +56,10 @@ export function Picker<T extends string|number>({label,value,onChange,options,cl
     }
     place()
     const observer=new ResizeObserver(place)
-    observer.observe(button)
-    observer.observe(box)
+    if (!inline) {
+      observer.observe(button)
+      observer.observe(box)
+    }
     document.addEventListener('pointerdown',outside,true)
     document.addEventListener('focusin',outside,true)
     window.addEventListener('scroll',place,true)
@@ -69,15 +72,15 @@ export function Picker<T extends string|number>({label,value,onChange,options,cl
       window.removeEventListener('resize',place)
       if (box.isConnected && box.hidePopover && box.matches(':popover-open')) box.hidePopover()
     }
-  },[open,align])
+  },[open,align,inline])
   useLayoutEffect(()=>{
-    if(!open || !menu.current) return
+    if(!open || !menu.current || inline) return
     const box=menu.current,row=box.children[cursor] as HTMLElement
     if (!row) return
     if(row.offsetTop<box.scrollTop) box.scrollTop=row.offsetTop-4
     if(row.offsetTop+row.offsetHeight>box.scrollTop+box.clientHeight)
       box.scrollTop=row.offsetTop+row.offsetHeight-box.clientHeight+4
-  },[open,cursor])
+  },[open,cursor,inline])
   const keyboard=(ev:KeyboardEvent<HTMLButtonElement>)=>{
     const k=ev.key, count=options.length
     if(ev.metaKey || ev.ctrlKey || !count) return
@@ -99,6 +102,19 @@ export function Picker<T extends string|number>({label,value,onChange,options,cl
     ev.preventDefault()
   }
 
+  const list=<div ref={menu} role="listbox" aria-label={label} id={id} popover={inline?undefined:'manual'}
+    className={'lw-picker-list '+menuClass}>
+    {options.map((o,i)=>
+      <div key={o.value} id={id+'-'+i} role="option" aria-selected={i===selected} data-focused={cursor===i}
+        onMouseDown={ev=>ev.preventDefault()} onPointerMove={e=>{if(e.pointerType!=='touch')point(i)}}
+        onClick={()=>choose(i)}>
+        {o.icon && <span className="lw-option-mark" aria-hidden="true">{o.icon}</span>}
+        <span className="lw-option-text">{o.label}</span>
+        <Sketch viewBox="0 0 23 19" className="lw-option-tick">
+          {i===selected && <Ink d="M3 9Q7 12 9 16Q14 8 20 3" width={2.5} seed={8} roughness={.42} still/>}
+        </Sketch>
+      </div>)}
+  </div>
   return <>
     <button type="button" role="combobox" className={'lw-picker '+className} ref={trigger} aria-label={label}
       aria-controls={open?id:undefined} aria-expanded={open} disabled={!options.length}
@@ -106,18 +122,8 @@ export function Picker<T extends string|number>({label,value,onChange,options,cl
       onKeyDown={keyboard} onClick={()=>open?toggle(false):reveal(Math.max(0,selected))}>
       {children ?? <><span>{current?.label??label}</span><Icon name="down" size={14} className="lw-twist"/></>}
     </button>
-    {open && <div ref={menu} role="listbox" aria-label={label} id={id} popover="manual"
-      className={'lw-picker-list '+menuClass}>
-      {options.map((o,i)=>
-        <div key={o.value} id={id+'-'+i} role="option" aria-selected={i===selected} data-focused={cursor===i}
-          onMouseDown={ev=>ev.preventDefault()} onPointerMove={e=>{if(e.pointerType!=='touch')point(i)}}
-          onClick={()=>choose(i)}>
-          {o.icon && <span className="lw-option-mark" aria-hidden="true">{o.icon}</span>}
-          <span className="lw-option-text">{o.label}</span>
-          <Sketch viewBox="0 0 23 19" className="lw-option-tick">
-            {i===selected && <Ink d="M3 9Q7 12 9 16Q14 8 20 3" width={2.5} seed={8} roughness={.42} still/>}
-          </Sketch>
-        </div>)}
-    </div>}
+    {inline ? <div className="lw-picker-slot" inert={!open} data-open={open}>
+      <div className="lw-picker-cut">{list}</div>
+    </div> : open && list}
   </>
 }

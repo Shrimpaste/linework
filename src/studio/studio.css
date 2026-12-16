@@ -17,12 +17,23 @@
 .bench-bar,.bench-main { display:grid; grid-template-columns:var(--a) minmax(0,1fr) var(--b) }
 .bench-bar { border-bottom:1px solid var(--line); min-height:55px; align-items:center }
 .sketch-choice,.dot-size { display:inline-flex; position:relative; align-items:center; gap:8px; border-radius:6px; padding:7px }
-.sketch-choice { margin-left:9px; justify-self:start; font:14px/1.4 var(--mono) }
-.sketch-choice:hover,.dot-size:hover,.studio-action:hover:not(:disabled) { background:var(--mat) }
-.sketch-choice[aria-expanded=true],.dot-size[aria-expanded=true] { background:var(--mat) }
+.sketch-choice { padding:0 15px; width:100%; font:14px/1.4 var(--mono); gap:9px; height:40px }
+.sketch-choice span { margin-right:auto }
+.sketch-choice:hover,.sketch-choice[aria-expanded=true] { color:var(--muted) }
+.sketch-choice:focus-visible { outline-offset:-3px!important }
+.dot-size:hover,.studio-action:hover:not(:disabled) { background:var(--mat) }
 .sketch-options,.resolution-options { font:13px/1.5 var(--mono) }
-.sketch-options .lw-option-mark { width:54px; height:34px; background:var(--paper); border-radius:5px; border:1px solid #2321181b }
-.sketch-options .lw-option-text { min-width:86px }
+.sketch-options { padding:5px 0; border-bottom:1px solid var(--line); background:var(--paper) }
+.sketch-options [role=option] { padding:6px 13px 6px 15px; gap:9px; min-height:42px; color:var(--muted) }
+.sketch-options [aria-selected=true],.sketch-options [data-focused=true] { color:var(--ink) }
+.sketch-options .lw-option-mark { order:3; width:42px; height:28px; color:var(--ink); margin-left:auto }
+.sketch-options .lw-option-tick { width:17px; padding:0; margin:0; order:-1 }
+.sketch-options .lw-option-mark > svg { width:100%; height:auto }
+.lw-picker-slot { transition-duration:.32s }
+.lw-picker-slot[data-open=true] .sketch-options [role=option] { animation:row-down .21s ease-out backwards }
+.sketch-options [role=option]:nth-child(2) { animation-delay:35ms!important }
+.sketch-options [role=option]:nth-child(3) { animation-delay:70ms!important }
+.sketch-options [role=option]:nth-child(4) { animation-delay:105ms!important }
 .blank-paper { color:var(--muted) }
 .resolution-options .lw-option-mark { color:var(--muted) }
 .resolution-options .lw-option-text { min-width:76px }
@@ -180,6 +191,19 @@
 .curve-source-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px }
 .curve-source pre { max-height:180px; overflow:auto; padding:10px 14px }
 .curve-source pre code { font-size:12px }
+@media(min-width:961px) {
+  .workbench { display:grid; grid-template-columns:var(--a) minmax(0,1fr) var(--b); grid-template-rows:55px auto 1fr }
+  .bench-main,.bench-bar { display:contents }
+  .workbench::before { content:''; grid-area:1/1/2/4; border-bottom:1px solid var(--line); pointer-events:none }
+  .bench-bar > * { align-self:center }
+  .sketch-choice { grid-area:1/1 }
+  .drawing-tools { grid-area:1/2 }
+  .view-picker { grid-area:1/3 }
+  .bench-bar .lw-picker-slot { grid-area:2/1 }
+  .layers { grid-area:3/1 }
+  .work-center { grid-area:2/2/4/3 }
+  .inspector { grid-area:2/3/4/4 }
+}
 @media(min-width:1101px) and (max-height:800px) {
   .work-heading { padding:19px 0 }
   .work-heading h1 { font-size:53px }
@@ -189,6 +213,8 @@
 }
 @media(max-width:1130px) {
   .workbench { --a:169px; --b:187px }
+  .sketch-choice,.sketch-options [role=option] { padding-inline:10px; gap:7px }
+  .sketch-options .lw-option-mark { width:35px }
   .inspector { padding:15px 13px }
   .swatches button { width:19px; height:19px }
   .drawing-bed { padding:23px 17px 37px }
@@ -201,7 +227,11 @@
 @media(max-width:960px) {
   .bench-main { grid-template-columns:1fr 1fr }
   .work-center { grid-column:1/-1; grid-row:1; border:0 }
-  .bench-bar { grid-template-columns:auto 1fr auto }
+  .bench-bar { --picker-width:170px; grid-template-columns:var(--picker-width) 1fr auto; position:relative; z-index:5 }
+  .bench-bar .lw-picker-slot {
+    position:absolute; top:100%; width:var(--picker-width); left:0; z-index:2;
+    background:var(--paper); box-shadow:1px 4px 8px #1a1a160b;
+  }
   .drawing-bed { padding:26px 24px 36px }
   .filmstrip { gap:18px }
   .layers,.inspector { border-top:1px solid var(--line); padding:15px }
@@ -214,7 +244,8 @@
   .work-heading { padding:28px 0 22px }
 }
 @media(max-width:740px) {
-  .bench-bar { grid-template-columns:1fr 1fr; padding:8px 0; row-gap:8px }
+  .bench-bar { --picker-width:min(180px,50%); grid-template-columns:var(--picker-width) 1fr; padding:6px 0; row-gap:6px }
+  .bench-bar .lw-picker-slot { top:53px }
   .drawing-tools { grid-row:2; grid-column:1/-1; border-top:1px solid var(--line); padding-top:7px; gap:9px }
   .work-buttons .motion-controls { gap:12px }
   .work-buttons { gap:13px }
@@ -236,7 +267,9 @@
   .filmstrip { gap:10px; padding:9px 12px }
   .filmstrip .lw-frames { gap:4px }
   .fps-readout { display:none }
-  .sketch-choice { margin-left:5px; gap:5px; font-size:12px }
+  .sketch-choice { gap:5px; font-size:12px; height:36px }
+  .bench-bar .lw-picker-slot { top:49px }
+  .sketch-options [role=option] { font-size:12px; gap:5px }
   .view-picker { margin-right:6px }
   .view-picker button { font-size:12px; padding:6px 9px }
   .drawing-bed { padding:20px 13px 32px }
@@ -248,5 +281,6 @@
 @media(max-width:360px) {
   .view-picker button { padding:5px }
   .filmstrip { padding:9px }
-  .sketch-choice { padding:5px; margin:0 0 0 4px }
+  .sketch-choice,.sketch-options [role=option] { padding-inline:7px; gap:4px }
+  .sketch-options .lw-option-mark { width:27px }
 }
