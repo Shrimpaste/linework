@@ -50,12 +50,14 @@ function flatten(d: string, spacing: number) {
   }
   const point = (): Point => [read(), read()]
   function segment(p: Point, q: Point, a?: Point, b?: Point) {
-    const len = a && b ? distance(p,a) + distance(a,b) + distance(b,q) : distance(p,q)
+    const len = a && b ? distance(p, a) + distance(a, b) + distance(b, q) : distance(p, q)
     const n = Math.min(4096, Math.ceil(len / spacing))
     for (let i = 1; i <= n; i++) {
-      const t = i / n, u = 1 - t
+      const t = i / n,
+        u = 1 - t
       if (a && b) {
-        const axis = (j: number) => u*u*u*p[j] + 3*u*u*t*a[j] + 3*u*t*t*b[j] + t*t*t*q[j]
+        const axis = (j: number) =>
+          u * u * u * p[j] + 3 * u * u * t * a[j] + 3 * u * t * t * b[j] + t * t * t * q[j]
         path.push([axis(0), axis(1)])
       } else path.push([lerp(p[0], q[0], t), lerp(p[1], q[1], t)])
     }
@@ -72,11 +74,13 @@ function flatten(d: string, spacing: number) {
     else if (cmd === 'H') segment(p, [read(), p[1]])
     else if (cmd === 'V') segment(p, [p[0], read()])
     else if (cmd === 'Q') {
-      const a = point(), q = point()
-      const ctrl = (v: Point): Point => [lerp(v[0], a[0], 2/3), lerp(v[1], a[1], 2/3)]
+      const a = point(),
+        q = point()
+      const ctrl = (v: Point): Point => [lerp(v[0], a[0], 2 / 3), lerp(v[1], a[1], 2 / 3)]
       segment(p, q, ctrl(p), ctrl(q))
     } else if (cmd === 'C') {
-      const a = point(), b = point()
+      const a = point(),
+        b = point()
       segment(p, point(), a, b)
     } else if (cmd === 'Z') {
       segment(p, path[0])
@@ -89,7 +93,13 @@ function flatten(d: string, spacing: number) {
   return curves
 }
 
-type PenOptions = { width?: number; seed?: number; roughness?: number; mode?: PenMode; taper?: number }
+type PenOptions = {
+  width?: number
+  seed?: number
+  roughness?: number
+  mode?: PenMode
+  taper?: number
+}
 
 /** Sample once, then redraw the same stroke with independent edge and pressure changes.
  * Static irregularities remain visible when motion is turned off. */
@@ -98,42 +108,55 @@ export function makePen(path: string, options: PenOptions = {}) {
   const size = Math.max(0.55, Math.pow(width / 3, 0.72))
   const sections = flatten(path, Math.min(2.5, 1.45 * size))
   const pen = (pose: number, strength = 1) => {
-    return sections.map(({ points, closed }, j) => {
-      const base = 918155 + seed * 197 + j * 1553
-      const key = base + (1 + pose) * 9199
-      const last = points.at(-1)!.s
-      const left: string[] = [], right: string[] = []
-      let startCap = '', endCap = ''
-      for (const { x, y, s, nx, ny } of points) {
-        // Distance along the contour drives the noise, even through a tight turn.
-        const phase = s / size
-        const tooth = noise(phase * 0.57, base + 700)
-        const gesture = noise(phase / 14, base) * .56 + noise(phase / 4.7, base + 90) * .24
-        const variation = noise(phase / 17, key) * .67 + noise(phase / 6, key + 30) * .21
-        const offset = (gesture + .115 * tooth + strength * variation) * size * roughness
-        const xx = x + nx * offset, yy = y + ny * offset
-        if (mode !== 'ink') {
-          left.push(pair(xx, yy))
-          continue
+    return sections
+      .map(({ points, closed }, j) => {
+        const base = 918155 + seed * 197 + j * 1553
+        const key = base + (1 + pose) * 9199
+        const last = points.at(-1)!.s
+        const left: string[] = [],
+          right: string[] = []
+        let startCap = '',
+          endCap = ''
+        for (const { x, y, s, nx, ny } of points) {
+          // Distance along the contour drives the noise, even through a tight turn.
+          const phase = s / size
+          const tooth = noise(phase * 0.57, base + 700)
+          const gesture =
+            noise(phase / 14, base) * 0.56 + noise(phase / 4.7, base + 90) * 0.24
+          const variation = noise(phase / 17, key) * 0.67 + noise(phase / 6, key + 30) * 0.21
+          const offset = (gesture + 0.115 * tooth + strength * variation) * size * roughness
+          const xx = x + nx * offset,
+            yy = y + ny * offset
+          if (mode !== 'ink') {
+            left.push(pair(xx, yy))
+            continue
+          }
+          const cap = closed
+            ? 1
+            : 1 - taper * Math.exp(-Math.min(s, last - s) / (width * 1.85))
+          const pressure =
+            1 +
+            0.155 * noise(phase / 23, base + 221) +
+            0.085 * noise(phase / 6.6, base + 49) +
+            0.048 * tooth +
+            0.082 * strength * noise(phase / 11, key + 61)
+          const r = width * 0.5 * pressure * cap
+          const l = pair(xx + nx * r, yy + ny * r),
+            h = pair(xx - nx * r, yy - ny * r)
+          left.push(l)
+          right.push(h)
+          if (!closed && (s === 0 || s === last)) {
+            const arc = 'A' + num(r) + ' ' + num(r) + ' 0 0 0 '
+            if (s === 0) startCap = arc + l
+            else endCap = arc + h
+          }
         }
-        const cap = closed ? 1 : 1 - taper * Math.exp(-Math.min(s, last - s) / (width * 1.85))
-        const pressure = 1 + .155 * noise(phase / 23, base + 221) + .085 * noise(phase / 6.6, base + 49)
-          + .048 * tooth + .082 * strength * noise(phase / 11, key + 61)
-        const r = width * .5 * pressure * cap
-        const l = pair(xx + nx*r, yy + ny*r), h = pair(xx - nx*r, yy - ny*r)
-        left.push(l)
-        right.push(h)
-        if (!closed && (s === 0 || s === last)) {
-          const arc = 'A' + num(r) + ' ' + num(r) + ' 0 0 0 '
-          if (s === 0) startCap = arc + l
-          else endCap = arc + h
-        }
-      }
-      const a = 'M' + left.join('L')
-      if (mode !== 'ink') return a + (closed || mode === 'paper' ? 'Z' : '')
-      if (closed) return a + 'ZM' + right.reverse().join('L') + 'Z'
-      return a + endCap + 'L' + right.reverse().join('L') + startCap + 'Z'
-    }).join('')
+        const a = 'M' + left.join('L')
+        if (mode !== 'ink') return a + (closed || mode === 'paper' ? 'Z' : '')
+        if (closed) return a + 'ZM' + right.reverse().join('L') + 'Z'
+        return a + endCap + 'L' + right.reverse().join('L') + startCap + 'Z'
+      })
+      .join('')
   }
   return pen
 }
@@ -151,10 +174,17 @@ export function smoothPath(pts: Point[], closed = false): string {
   let path = 'M' + pair(...pts[0])
   const n = pts.length
   for (let i = 0; i < n - (closed ? 0 : 1); i++) {
-    const a = pts[i-1] ?? (closed ? pts[n-1] : pts[i]), b = pts[i]
-    const c = pts[(i+1)%n], d = pts[i+2] ?? (closed ? pts[(i+2)%n] : c)
-    path += 'C' + pair(b[0] + (c[0]-a[0])/6, b[1] + (c[1]-a[1])/6) + ' '
-      + pair(c[0] - (d[0]-b[0])/6, c[1] - (d[1]-b[1])/6) + ' ' + pair(...c)
+    const a = pts[i - 1] ?? (closed ? pts[n - 1] : pts[i]),
+      b = pts[i]
+    const c = pts[(i + 1) % n],
+      d = pts[i + 2] ?? (closed ? pts[(i + 2) % n] : c)
+    path +=
+      'C' +
+      pair(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6) +
+      ' ' +
+      pair(c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6) +
+      ' ' +
+      pair(...c)
   }
   return path + (closed ? 'Z' : '')
 }

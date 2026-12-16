@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
 import type { ReactNode, SVGProps } from 'react'
 import { makePen, poses } from './pen.ts'
 import type { PenMode } from './pen.ts'
@@ -11,7 +19,11 @@ const listen = (callback: () => void) => {
   return () => media.removeEventListener('change', callback)
 }
 export function useReducedMotion() {
-  return useSyncExternalStore(listen, () => window.matchMedia(query).matches, () => true)
+  return useSyncExternalStore(
+    listen,
+    () => window.matchMedia(query).matches,
+    () => true
+  )
 }
 
 // One clock per provider. Only visible ink paths subscribe. No React tree
@@ -26,13 +38,16 @@ function makeClock() {
     if (!targets.has(svg)) {
       targets.set(svg, new Set())
       if (typeof IntersectionObserver !== 'undefined') {
-        observer ??= new IntersectionObserver(entries => {
-          for (const e of entries) {
-            const target = e.target as SVGElement
-            if (e.isIntersecting && targets.has(target)) visible.add(target)
-            else visible.delete(target)
-          }
-        }, { rootMargin: '32px' })
+        observer ??= new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              const target = e.target as SVGElement
+              if (e.isIntersecting && targets.has(target)) visible.add(target)
+              else visible.delete(target)
+            }
+          },
+          { rootMargin: '32px' }
+        )
         observer.observe(svg)
       } else visible.add(svg)
     }
@@ -49,12 +64,17 @@ function makeClock() {
   }
   function tick() {
     index = (index + 1) % poses.length
-    for (const el of visible) targets.get(el)?.forEach(fn => fn(poses[index]))
+    for (const el of visible) targets.get(el)?.forEach((fn) => fn(poses[index]))
   }
   return { observe, tick }
 }
-const Context = createContext<{ clock?: ReturnType<typeof makeClock>; strength: number; active: boolean }>({
-  strength: 1, active: false,
+const Context = createContext<{
+  clock?: ReturnType<typeof makeClock>
+  strength: number
+  active: boolean
+}>({
+  strength: 1,
+  active: false,
 })
 
 export type MotionProps = {
@@ -100,8 +120,17 @@ type PenProps = Omit<SVGProps<SVGPathElement>, 'd' | 'width' | 'color' | 'ref' |
 
 /** Ink draws pressure outlines. Paper fills a silhouette. Line keeps a real
  * center stroke for dash/reveal animations. */
-export function Ink({ d, width = 3, color = 'currentColor', seed = 0, roughness = 1,
-  taper = .16, mode = 'ink', still = false, ...attrs }: PenProps) {
+export function Ink({
+  d,
+  width = 3,
+  color = 'currentColor',
+  seed = 0,
+  roughness = 1,
+  taper = 0.16,
+  mode = 'ink',
+  still = false,
+  ...attrs
+}: PenProps) {
   const element = useRef<SVGPathElement>(null)
   const { clock, strength, active } = useContext(Context)
   const frames = useMemo(() => {
@@ -114,12 +143,24 @@ export function Ink({ d, width = 3, color = 'currentColor', seed = 0, roughness 
     if (!node) return
     node.setAttribute('d', frames(0))
     if (!clock || !active || still) return
-    return clock.observe(node, pose => node.setAttribute('d', frames((pose + Math.abs(seed)) % 5)))
+    return clock.observe(node, (pose) =>
+      node.setAttribute('d', frames((pose + Math.abs(seed)) % 5))
+    )
   }, [frames, clock, active, still, seed])
-  return mode === 'line'
-    ? <path ref={element} d={frames(0)} fill="none" stroke={color} strokeWidth={width}
-        strokeLinejoin="round" strokeLinecap="round" {...attrs} />
-    : <path ref={element} d={frames(0)} fill={color} {...attrs} />
+  return mode === 'line' ? (
+    <path
+      ref={element}
+      d={frames(0)}
+      fill="none"
+      stroke={color}
+      strokeWidth={width}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      {...attrs}
+    />
+  ) : (
+    <path ref={element} d={frames(0)} fill={color} {...attrs} />
+  )
 }
 
 export function Paper(props: Omit<PenProps, 'mode'>) {
@@ -127,5 +168,15 @@ export function Paper(props: Omit<PenProps, 'mode'>) {
 }
 
 export function Sketch({ children, viewBox, ...props }: SVGProps<SVGSVGElement>) {
-  return <svg viewBox={viewBox} aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>{children}</svg>
+  return (
+    <svg
+      viewBox={viewBox}
+      aria-hidden="true"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      {children}
+    </svg>
+  )
 }

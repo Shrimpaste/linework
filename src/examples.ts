@@ -294,6 +294,6 @@ export default function Example() {
 }`,
 } as const
 
-export function example(id:keyof typeof examples,folder="./kit"){
-  return examples[id].replace("'./kit'","'"+folder+"'")
+export function example(id: keyof typeof examples, folder = './kit') {
+  return examples[id].replace("'./kit'", "'" + folder + "'")
 }

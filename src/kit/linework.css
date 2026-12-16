@@ -1,5 +1,8 @@
 /* All measurements are in CSS pixels. The surrounding type and palette are inheritable. */
-.lw, .lw * { box-sizing: border-box }
+.lw,
+.lw * {
+  box-sizing: border-box;
+}
 .lw {
   position: relative;
   display: inline-flex;
@@ -11,7 +14,9 @@
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
-.lw:is(button), .lw button, .lw input {
+.lw:is(button),
+.lw button,
+.lw input {
   font: inherit;
   color: inherit;
   border: 0;
@@ -21,123 +26,461 @@
   padding: 0;
   touch-action: manipulation;
 }
-.lw:is(button), .lw button { border-radius: 8px; user-select: none }
-.lw button:disabled { cursor: default; opacity: .4 }
-.lw:focus-visible, .lw :focus-visible, .lw label:has(:focus-visible), .lw-check:has(:focus-visible) {
+.lw:is(button),
+.lw button {
+  border-radius: 8px;
+  user-select: none;
+}
+.lw button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.lw:focus-visible,
+.lw :focus-visible,
+.lw label:has(:focus-visible),
+.lw-check:has(:focus-visible) {
   outline: 2px dashed currentColor;
   outline-offset: 6px;
 }
-.lw svg { display: block; overflow: visible; pointer-events: none; flex-shrink: 0 }
-.lw .lw-fill { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
-.lw input[type='checkbox'], .lw input[type='radio'] {
-  position: absolute; clip-path: inset(50%); width: 1px; height: 1px; opacity: 0;
+.lw svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  flex-shrink: 0;
 }
-.lw.lw-send { width: 146px; height: 65px; font-size: 18px; font-weight: 550 }
+.lw .lw-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.lw input[type='checkbox'],
+.lw input[type='radio'] {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.lw.lw-send {
+  width: 146px;
+  height: 65px;
+  font-size: 18px;
+  font-weight: 550;
+}
 .lw-send-top {
-  position: absolute; inset: 0; display:flex; align-items:center; justify-content:center; gap:16px;
-  transition: transform .2s cubic-bezier(.22,.9,.32,1.55); isolation: isolate; padding-bottom: 1px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: transform 0.2s cubic-bezier(0.22, 0.9, 0.32, 1.55);
+  isolation: isolate;
+  padding-bottom: 1px;
 }
-.lw-send-shadow { position: absolute; width: 100%; height: 100%; transform: translate(3px,4px); z-index:-1 }
-.lw.lw-send[data-sent='true'] .lw-send-top { color: var(--lw-paper, #faf9f5) }
-.lw-send-icon { width: 24px; height: 24px; transition: transform .22s ease-out }
-.lw-send-icon path[pathLength] { stroke-dasharray: 1; animation: lw-write .25s ease-out }
+.lw-send-shadow {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: translate(3px, 4px);
+  z-index: -1;
+}
+.lw.lw-send[data-sent='true'] .lw-send-top {
+  color: var(--lw-paper, #faf9f5);
+}
+.lw-send-icon {
+  width: 24px;
+  height: 24px;
+  transition: transform 0.22s ease-out;
+}
+.lw-send-icon path[pathLength] {
+  stroke-dasharray: 1;
+  animation: lw-write 0.25s ease-out;
+}
 .lw .lw-accents {
-  width: 139%; height: 158%; position: absolute; left: -19%; top: -29%;
-  transition: opacity .14s, transform .22s; transform: scale(.82); opacity:0;
+  width: 139%;
+  height: 158%;
+  position: absolute;
+  left: -19%;
+  top: -29%;
+  transition:
+    opacity 0.14s,
+    transform 0.22s;
+  transform: scale(0.82);
+  opacity: 0;
 }
-@media (hover:hover) {
-  .lw-send:hover .lw-send-top { transform: translate(-2px,-2px) }
-  .lw-send:hover .lw-send-icon { transform: translateX(3px) }
-  .lw-send:hover .lw-accents { transform: scale(1); opacity: 1 }
+@media (hover: hover) {
+  .lw-send:hover .lw-send-top {
+    transform: translate(-2px, -2px);
+  }
+  .lw-send:hover .lw-send-icon {
+    transform: translateX(3px);
+  }
+  .lw-send:hover .lw-accents {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
-.lw-send[data-sent='true'] .lw-accents { animation: lw-pop .65s both }
-.lw.lw-send:active .lw-send-top { transform: translate(3px,4px); transition-duration: .05s }
-.lw.lw-sky { width: 142px; height: 79px; border-radius: 45px }
-.lw-switch-bg { transition: fill .33s }
-.lw-cloud, .lw-sun, .lw-stars, .lw-moon {
-  transform-origin: center; transform-box: fill-box; transition: opacity .25s,transform .42s cubic-bezier(.25,.75,.1,1.2);
+.lw-send[data-sent='true'] .lw-accents {
+  animation: lw-pop 0.65s both;
 }
-.lw-sky[aria-checked=true] .lw-stars, .lw-sky[aria-checked=true] .lw-moon,
-.lw-sky[aria-checked=false] .lw-cloud, .lw-sky[aria-checked=false] .lw-sun {
-  opacity: 0; transform: scale(.38) rotate(-30deg);
+.lw.lw-send:active .lw-send-top {
+  transform: translate(3px, 4px);
+  transition-duration: 0.05s;
 }
-.lw-orb { transition: transform .45s cubic-bezier(.23,1.19,.38,1.05) }
-.lw-sky[aria-checked=true] .lw-orb { transform: translateX(64px) }
-.lw-sky[aria-checked=true]:hover .lw-sun { transform: rotate(30deg) }
-.lw-sky[aria-checked=false]:hover .lw-moon { transform: rotate(-16deg) }
-.lw-range { width: 246px; height: 74px; border-radius:12px; touch-action:pan-y }
+.lw.lw-sky {
+  width: 142px;
+  height: 79px;
+  border-radius: 45px;
+}
+.lw-switch-bg {
+  transition: fill 0.33s;
+}
+.lw-cloud,
+.lw-sun,
+.lw-stars,
+.lw-moon {
+  transform-origin: center;
+  transform-box: fill-box;
+  transition:
+    opacity 0.25s,
+    transform 0.42s cubic-bezier(0.25, 0.75, 0.1, 1.2);
+}
+.lw-sky[aria-checked='true'] .lw-stars,
+.lw-sky[aria-checked='true'] .lw-moon,
+.lw-sky[aria-checked='false'] .lw-cloud,
+.lw-sky[aria-checked='false'] .lw-sun {
+  opacity: 0;
+  transform: scale(0.38) rotate(-30deg);
+}
+.lw-orb {
+  transition: transform 0.45s cubic-bezier(0.23, 1.19, 0.38, 1.05);
+}
+.lw-sky[aria-checked='true'] .lw-orb {
+  transform: translateX(64px);
+}
+.lw-sky[aria-checked='true']:hover .lw-sun {
+  transform: rotate(30deg);
+}
+.lw-sky[aria-checked='false']:hover .lw-moon {
+  transform: rotate(-16deg);
+}
+.lw-range {
+  width: 246px;
+  height: 74px;
+  border-radius: 12px;
+  touch-action: pan-y;
+}
 .lw-range input[type='range'] {
-  position:absolute; inset:0; width:100%; height:100%;
-  opacity:0; appearance:none; touch-action:pan-y; cursor: ew-resize;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  appearance: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
 }
-.lw-range input::-webkit-slider-thumb { width: 20px; height: 44px; appearance: none }
-.lw-range input::-moz-range-thumb { width: 20px; height: 44px; appearance: none }
-.lw-range:has(:focus-visible) { outline: 2px dashed currentColor; outline-offset: 5px }
-.lw-knob { transition: transform .2s cubic-bezier(.27,1.5,.47,1) }
-.lw-range:hover .lw-knob { transform: scale(1.12) }
-.lw-range:active .lw-knob { transform: scale(.94) }
+.lw-range input::-webkit-slider-thumb {
+  width: 20px;
+  height: 44px;
+  appearance: none;
+}
+.lw-range input::-moz-range-thumb {
+  width: 20px;
+  height: 44px;
+  appearance: none;
+}
+.lw-range:has(:focus-visible) {
+  outline: 2px dashed currentColor;
+  outline-offset: 5px;
+}
+.lw-knob {
+  transition: transform 0.2s cubic-bezier(0.27, 1.5, 0.47, 1);
+}
+.lw-range:hover .lw-knob {
+  transform: scale(1.12);
+}
+.lw-range:active .lw-knob {
+  transform: scale(0.94);
+}
 .lw-range output {
-  position:absolute; top:-15px; font-size:14px; opacity:0; pointer-events:none;
-  transform: translate(-50%,5px); font-variant-numeric:tabular-nums; transition:opacity .16s,transform .16s;
+  position: absolute;
+  top: -15px;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 5px);
+  font-variant-numeric: tabular-nums;
+  transition:
+    opacity 0.16s,
+    transform 0.16s;
 }
-.lw-range:hover output, .lw-range:has(input:focus-visible) output, .lw-range:active output { opacity:1; transform: translate(-50%,-2px) }
-.lw-check { cursor:pointer; justify-content: flex-start; gap:11px; font-size:18px; min-height:40px; user-select:none }
-.lw-check > svg { width:32px; height:32px; transition:transform .15s }
-.lw-check:hover > svg { transform: rotate(-5deg) }
-.lw-check span { position: relative }
-.lw-check span svg { height:12px; width:115%; left:-6%; top:calc(50% - 5px); position:absolute }
-.lw-check path[pathLength] { stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .2s ease }
-.lw-check:has(:checked) path[pathLength] { stroke-dashoffset:0 }
-.lw-check:has(:checked) span path { transition-delay:.13s }
-.lw-check:has(:checked) span { color:#43433f }
-.lw-stepper { gap:8px }
-.lw-stepper button { width:49px; height:49px; border-radius:50%; transition:transform .21s cubic-bezier(.25,1.5,.45,1) }
-.lw-stepper button:hover:not(:disabled) { transform:scale(1.08) }
-.lw-stepper button:active:not(:disabled) { transform: scale(.93) }
-.lw-stepper output { width:65px; text-align:center; font: 40px/1 var(--lw-serif, Georgia, serif); padding-top:6px }
-.lw-stepper output span { display:block; animation:lw-in .22s }
-.lw-field { width:240px; height:57px }
-.lw-field input { width:100%; height:100%; padding:0 40px 0 20px; cursor:text !important; font-size:17px; border-radius:8px }
-.lw-field button { position:absolute; width:40px; height:40px; right:10px; display:grid; place-items:center }
-.lw-field button svg { width:22px; height:22px }
-.lw-field input::placeholder { color:#6a6962 }
-.lw.lw-heart { width:90px; height:84px }
-.lw-heart svg { width:100% }
-.lw-heart-shape { transform-origin: center; transition:transform .22s cubic-bezier(.3,1.6,.3,1) }
-.lw-heart:hover .lw-heart-shape { transform:scale(1.09) rotate(-5deg) }
-.lw-heart:active .lw-heart-shape { transform:scale(.92); transition-duration:.07s }
-.lw-heart-burst { opacity:0; transform-origin:50% 35% }
-.lw-heart[aria-pressed=true] .lw-heart-burst { animation:lw-pop .52s ease-out }
-.lw-loading { width:105px; height:105px }
-.lw-loading svg { width:100%; height:100%; animation:lw-spin 8s linear infinite }
-.lw-loading[data-paused=true] svg { animation-play-state:paused }
-.lw-rating { width:236px; gap:2px }
-.lw-rating label { display:block; width:20%; cursor:pointer; position:relative }
-.lw-rating svg { width:100%; transition:transform .2s cubic-bezier(.2,1.5,.4,1) }
-.lw-rating label:hover svg { transform:translateY(-4px) rotate(6deg) }
-.lw-progress { width:214px; flex-direction:column; gap:9px }
-.lw-progress svg { width:100% }
-.lw-progress span { font-size:14px; font-variant-numeric:tabular-nums }
-.lw-bar { transition:clip-path .55s cubic-bezier(.27,.6,.35,1) }
-.lw-segments { height:50px; width:260px; font-size:16px }
-.lw-segments label { position:relative; cursor:pointer; flex:1; display:grid; place-items:center; height:100%; border-radius:50% }
-.lw-segments label:has(:checked) { font-weight:600 }
-.lw-segments .lw-scribble { position:absolute; height:100%; left:0; top:0; transition:transform .35s cubic-bezier(.23,1.19,.35,1.13) }
-.lw-select { width:184px; position:relative; font-size:17px }
-.lw-select button { position:relative; width:100%; display:flex; height:57px; justify-content:space-between; align-items:center; padding:0 19px; isolation:isolate }
-.lw-select button span { display:flex; align-items:center; gap:9px }
-.lw-select button svg:not(.lw-fill),.lw-color-options .lw-option-mark svg { width:26px; height:26px }
-.lw-select .lw-caret { max-width:19px; transition: transform .23s }
-.lw-select button[aria-expanded=true] .lw-caret { transform:rotate(180deg) }
-.lw-select .lw-color-options { border:2px solid currentColor; border-radius:9px 12px 8px 11px; font-size:16px; box-shadow:1.5px 2px currentColor }
-@keyframes lw-spin { to { transform:rotate(360deg) } }
-@keyframes lw-write { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+.lw-range:hover output,
+.lw-range:has(input:focus-visible) output,
+.lw-range:active output {
+  opacity: 1;
+  transform: translate(-50%, -2px);
+}
+.lw-check {
+  cursor: pointer;
+  justify-content: flex-start;
+  gap: 11px;
+  font-size: 18px;
+  min-height: 40px;
+  user-select: none;
+}
+.lw-check > svg {
+  width: 32px;
+  height: 32px;
+  transition: transform 0.15s;
+}
+.lw-check:hover > svg {
+  transform: rotate(-5deg);
+}
+.lw-check span {
+  position: relative;
+}
+.lw-check span svg {
+  height: 12px;
+  width: 115%;
+  left: -6%;
+  top: calc(50% - 5px);
+  position: absolute;
+}
+.lw-check path[pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.2s ease;
+}
+.lw-check:has(:checked) path[pathLength] {
+  stroke-dashoffset: 0;
+}
+.lw-check:has(:checked) span path {
+  transition-delay: 0.13s;
+}
+.lw-check:has(:checked) span {
+  color: #43433f;
+}
+.lw-stepper {
+  gap: 8px;
+}
+.lw-stepper button {
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  transition: transform 0.21s cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+.lw-stepper button:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+.lw-stepper button:active:not(:disabled) {
+  transform: scale(0.93);
+}
+.lw-stepper output {
+  width: 65px;
+  text-align: center;
+  font: 40px/1 var(--lw-serif, Georgia, serif);
+  padding-top: 6px;
+}
+.lw-stepper output span {
+  display: block;
+  animation: lw-in 0.22s;
+}
+.lw-field {
+  width: 240px;
+  height: 57px;
+}
+.lw-field input {
+  width: 100%;
+  height: 100%;
+  padding: 0 40px 0 20px;
+  cursor: text !important;
+  font-size: 17px;
+  border-radius: 8px;
+}
+.lw-field button {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+}
+.lw-field button svg {
+  width: 22px;
+  height: 22px;
+}
+.lw-field input::placeholder {
+  color: #6a6962;
+}
+.lw.lw-heart {
+  width: 90px;
+  height: 84px;
+}
+.lw-heart svg {
+  width: 100%;
+}
+.lw-heart-shape {
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.3, 1.6, 0.3, 1);
+}
+.lw-heart:hover .lw-heart-shape {
+  transform: scale(1.09) rotate(-5deg);
+}
+.lw-heart:active .lw-heart-shape {
+  transform: scale(0.92);
+  transition-duration: 0.07s;
+}
+.lw-heart-burst {
+  opacity: 0;
+  transform-origin: 50% 35%;
+}
+.lw-heart[aria-pressed='true'] .lw-heart-burst {
+  animation: lw-pop 0.52s ease-out;
+}
+.lw-loading {
+  width: 105px;
+  height: 105px;
+}
+.lw-loading svg {
+  width: 100%;
+  height: 100%;
+  animation: lw-spin 8s linear infinite;
+}
+.lw-loading[data-paused='true'] svg {
+  animation-play-state: paused;
+}
+.lw-rating {
+  width: 236px;
+  gap: 2px;
+}
+.lw-rating label {
+  display: block;
+  width: 20%;
+  cursor: pointer;
+  position: relative;
+}
+.lw-rating svg {
+  width: 100%;
+  transition: transform 0.2s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.lw-rating label:hover svg {
+  transform: translateY(-4px) rotate(6deg);
+}
+.lw-progress {
+  width: 214px;
+  flex-direction: column;
+  gap: 9px;
+}
+.lw-progress svg {
+  width: 100%;
+}
+.lw-progress span {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.lw-bar {
+  transition: clip-path 0.55s cubic-bezier(0.27, 0.6, 0.35, 1);
+}
+.lw-segments {
+  height: 50px;
+  width: 260px;
+  font-size: 16px;
+}
+.lw-segments label {
+  position: relative;
+  cursor: pointer;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 50%;
+}
+.lw-segments label:has(:checked) {
+  font-weight: 600;
+}
+.lw-segments .lw-scribble {
+  position: absolute;
+  height: 100%;
+  left: 0;
+  top: 0;
+  transition: transform 0.35s cubic-bezier(0.23, 1.19, 0.35, 1.13);
+}
+.lw-select {
+  width: 184px;
+  position: relative;
+  font-size: 17px;
+}
+.lw-select button {
+  position: relative;
+  width: 100%;
+  display: flex;
+  height: 57px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 19px;
+  isolation: isolate;
+}
+.lw-select button span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.lw-select button svg:not(.lw-fill),
+.lw-color-options .lw-option-mark svg {
+  width: 26px;
+  height: 26px;
+}
+.lw-select .lw-caret {
+  max-width: 19px;
+  transition: transform 0.23s;
+}
+.lw-select button[aria-expanded='true'] .lw-caret {
+  transform: rotate(180deg);
+}
+.lw-select .lw-color-options {
+  border: 2px solid currentColor;
+  border-radius: 9px 12px 8px 11px;
+  font-size: 16px;
+  box-shadow: 1.5px 2px currentColor;
+}
+@keyframes lw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lw-write {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 @keyframes lw-pop {
-  0% { transform:scale(.7); opacity:0 }
-  30% { transform:scale(1.05); opacity:1 }
-  100% { transform:scale(1.19); opacity:0 }
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.19);
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lw, .lw * { animation:none !important; transition:none !important }
-  .lw-loading[data-paused=false] svg { animation:lw-spin 8s linear infinite!important }
+  .lw,
+  .lw * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .lw-loading[data-paused='false'] svg {
+    animation: lw-spin 8s linear infinite !important;
+  }
 }

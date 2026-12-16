@@ -5,28 +5,44 @@ import { example, examples } from '../src/examples'
 
 function bundle() {
   const files: Record<string, Uint8Array> = {}
-  const add = (path: string, text: string) => files['linework/' + path] = strToU8(text)
+  const add = (path: string, text: string) => (files['linework/' + path] = strToU8(text))
   for (const name of readdirSync('src/kit')) {
-    if (/\.(tsx?|css)$/.test(name)) add('src/kit/' + name, readFileSync('src/kit/'+name, 'utf8'))
+    if (/\.(tsx?|css)$/.test(name))
+      add('src/kit/' + name, readFileSync('src/kit/' + name, 'utf8'))
   }
-  const pkg = JSON.parse(readFileSync('package.json','utf8'))
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
   const { react, 'react-dom': dom } = pkg.dependencies
   const { '@types/react': t1, '@types/react-dom': t2, vite, typescript } = pkg.devDependencies
-  add('package.json', JSON.stringify({
-    name:'linework-starter', version:pkg.version, private:true, type:'module',
-    scripts:{ dev:'vite', build:'tsc --noEmit && vite build' },
-    dependencies:{ react, 'react-dom':dom },
-    devDependencies:{ '@types/react':t1, '@types/react-dom':t2, vite, typescript },
-  },null,2))
-  const config = JSON.parse(readFileSync('tsconfig.json','utf8'))
+  add(
+    'package.json',
+    JSON.stringify(
+      {
+        name: 'linework-starter',
+        version: pkg.version,
+        private: true,
+        type: 'module',
+        scripts: { dev: 'vite', build: 'tsc --noEmit && vite build' },
+        dependencies: { react, 'react-dom': dom },
+        devDependencies: { '@types/react': t1, '@types/react-dom': t2, vite, typescript },
+      },
+      null,
+      2
+    )
+  )
+  const config = JSON.parse(readFileSync('tsconfig.json', 'utf8'))
   for (const id of Object.keys(examples) as Array<keyof typeof examples>) {
-    add('src/examples/'+id+'.tsx', example(id,'../kit') + '\n')
+    add('src/examples/' + id + '.tsx', example(id, '../kit') + '\n')
   }
   config.compilerOptions.types = ['vite/client']
   config.include = ['src']
-  add('tsconfig.json',JSON.stringify(config,null,2))
-  add('index.html','<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Linework</title></head><body style="margin:0"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>')
-  add('src/main.tsx',`import { useState } from 'react'
+  add('tsconfig.json', JSON.stringify(config, null, 2))
+  add(
+    'index.html',
+    '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Linework</title></head><body style="margin:0"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>'
+  )
+  add(
+    'src/main.tsx',
+    `import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LineworkProvider, SkySwitch, SendButton, SpringSlider } from './kit'
 
@@ -44,24 +60,25 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(<App />)
-`)
-  add('README.md',readFileSync('src/kit/README.md','utf8'))
+`
+  )
+  add('README.md', readFileSync('src/kit/README.md', 'utf8'))
   // A content-identical archive should keep its hash across requests.
-  return zipSync(files, { level: 6, mtime:new Date(2025,0,1) })
+  return zipSync(files, { level: 6, mtime: new Date(2025, 0, 1) })
 }
 
 export function downloadKit(): Plugin {
   return {
-    name:'linework-archive',
+    name: 'linework-archive',
     configureServer(server) {
       server.middlewares.use('/linework.zip', (_req, res) => {
-        res.setHeader('Content-Type','application/zip')
-        res.setHeader('Content-Disposition','attachment; filename="linework.zip"')
+        res.setHeader('Content-Type', 'application/zip')
+        res.setHeader('Content-Disposition', 'attachment; filename="linework.zip"')
         res.end(bundle())
       })
     },
     generateBundle() {
-      this.emitFile({ type:'asset', fileName:'linework.zip', source:bundle() })
+      this.emitFile({ type: 'asset', fileName: 'linework.zip', source: bundle() })
     },
   }
 }

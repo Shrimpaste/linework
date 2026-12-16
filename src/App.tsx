@@ -14,159 +14,279 @@ import { Copy } from './Copy'
 import { About } from './About'
 import { kitUrl } from './kitUrl'
 import { pages, useNavigation } from './navigation'
-const Source=lazy(()=>import('./source/Source'))
-const Syntax=lazy(()=>import('./source/Document').then(m=>({default:m.Syntax})))
+const Source = lazy(() => import('./source/Source'))
+const Syntax = lazy(() => import('./source/Document').then((m) => ({ default: m.Syntax })))
 
-function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+function Dialog({
+  title,
+  children,
+  close,
+}: {
+  title: string
+  children: ReactNode
+  close: () => void
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     return () => dialog.close()
-  },[])
-  return <dialog ref={ref} aria-label={title} onCancel={close}
-    onClick={e => { if (e.target === ref.current) close() }}>
-    <div className="dialog-inner">
-      <div className="dialog-heading"><h2>{title}</h2><button aria-label="Close" className="quiet-icon" onClick={close}><Icon name="close" size={22}/></button></div>
-      {children}
-    </div>
-  </dialog>
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close()
+      }}
+    >
+      <div className="dialog-inner">
+        <div className="dialog-heading">
+          <h2>{title}</h2>
+          <button aria-label="Close" className="quiet-icon" onClick={close}>
+            <Icon name="close" size={22} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  )
 }
 
-function Detail({ entry, close }: { entry: typeof catalog[number]; close:()=>void }) {
+function Detail({ entry, close }: { entry: (typeof catalog)[number]; close: () => void }) {
   const source = example(entry.id)
-  return <Dialog title={entry.name} close={close}>
-    <Plate item={entry} />
-    <div className="snippet-tools">
-      <a href={'#source/src/examples/'+entry.id+'.tsx'} className="text-button" onClick={close}>React <Icon name="open" size={14}/></a>
-      <Copy text={source} label="Copy code" />
-    </div>
-    <pre tabIndex={0}><Suspense fallback={<code>{source}</code>}><Syntax path={entry.id+'.tsx'} text={source}/></Suspense></pre>
-  </Dialog>
+  return (
+    <Dialog title={entry.name} close={close}>
+      <Plate item={entry} />
+      <div className="snippet-tools">
+        <a
+          href={'#source/src/examples/' + entry.id + '.tsx'}
+          className="text-button"
+          onClick={close}
+        >
+          React <Icon name="open" size={14} />
+        </a>
+        <Copy text={source} label="Copy code" />
+      </div>
+      <pre tabIndex={0}>
+        <Suspense fallback={<code>{source}</code>}>
+          <Syntax path={entry.id + '.tsx'} text={source} />
+        </Suspense>
+      </pre>
+    </Dialog>
+  )
 }
 
-function Gallery({active}:{active:boolean}) {
+function Gallery({ active }: { active: boolean }) {
   const [group, setGroup] = useState<Group>('All')
   const [version, setVersion] = useState(0)
-  const [selected, setSelected] = useState<typeof catalog[number]>()
-  useEffect(()=>{if(!active)setSelected(undefined)},[active])
-  return <main>
-    <section className="hero" aria-labelledby="title">
-      <div className="headline">
-        <h1 id="title">Hand-drawn <span>UI<Underline /></span></h1>
-        <p>{catalog.length} interactive components for React.</p>
-        <MotionControls />
-      </div>
-      <Artwork />
-    </section>
-    <section aria-label="Component library" className="library">
-      <div className="toolbar">
-        <div className="filters" role="group" aria-label="Component categories">
-          {groups.map(g=><button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g}</button>)}
+  const [selected, setSelected] = useState<(typeof catalog)[number]>()
+  useEffect(() => {
+    if (!active) setSelected(undefined)
+  }, [active])
+  return (
+    <main>
+      <section className="hero" aria-labelledby="title">
+        <div className="headline">
+          <h1 id="title">
+            Hand-drawn{' '}
+            <span>
+              UI
+              <Underline />
+            </span>
+          </h1>
+          <p>{catalog.length} interactive components for React.</p>
+          <MotionControls />
         </div>
-        <button type="button" className="text-button reset" aria-label="Reset components" onClick={()=>setVersion(v=>v+1)}>
-          <Icon name="reset" size={17} key={version} className={version?'rotated':''}/><span>Reset</span>
-        </button>
-      </div>
-      <div className="grid" key={version}>
-        {catalog.map((item,i) => <article key={item.id} hidden={group !== 'All' && group !== item.group} aria-label={item.name}>
-          <Plate item={item} />
-          <button className="caption" onClick={()=>setSelected(item)}>
-            <span className="number">{String(i+1).padStart(2,'0')}</span>
-            <span>{item.name}</span>
-            <span className="sr-only">View code</span>
-            <Icon name="code" size={20}/>
+        <Artwork />
+      </section>
+      <section aria-label="Component library" className="library">
+        <div className="toolbar">
+          <div className="filters" role="group" aria-label="Component categories">
+            {groups.map((g) => (
+              <button key={g} aria-pressed={group === g} onClick={() => setGroup(g)}>
+                {g}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="text-button reset"
+            aria-label="Reset components"
+            onClick={() => setVersion((v) => v + 1)}
+          >
+            <Icon name="reset" size={17} key={version} className={version ? 'rotated' : ''} />
+            <span>Reset</span>
           </button>
-        </article>)}
-      </div>
-    </section>
-    {selected && <Detail entry={selected} close={()=>setSelected(undefined)}/>}
-  </main>
+        </div>
+        <div className="grid" key={version}>
+          {catalog.map((item, i) => (
+            <article
+              key={item.id}
+              hidden={group !== 'All' && group !== item.group}
+              aria-label={item.name}
+            >
+              <Plate item={item} />
+              <button className="caption" onClick={() => setSelected(item)}>
+                <span className="number">{String(i + 1).padStart(2, '0')}</span>
+                <span>{item.name}</span>
+                <span className="sr-only">View code</span>
+                <Icon name="code" size={20} />
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+      {selected && <Detail entry={selected} close={() => setSelected(undefined)} />}
+    </main>
+  )
 }
 
 export function App() {
-  const {page,studio,source}=useNavigation()
-  const [palette,changePalette] = useState(getPalette)
-  const [fps,change] = useState(8)
+  const { page, studio, source } = useNavigation()
+  const [palette, changePalette] = useState(getPalette)
+  const [fps, change] = useState(8)
   const systemReduced = useReducedMotion()
-  const [motion,setMotion] = useState<boolean>()
+  const [motion, setMotion] = useState<boolean>()
   const running = motion ?? !systemReduced
-  const [menu,setMenu] = useState(false)
-  const header=useRef<HTMLElement>(null)
-  const menuButton=useRef<HTMLButtonElement>(null)
-  useEffect(()=>{
-    if(!menu) return
-    const outside=(ev:Event)=>{
-      const target=ev.target as Element
-      if (!header.current?.contains(target) || target.closest('.palette-menu,.download')) setMenu(false)
-    }
-    const escape=(ev:KeyboardEvent)=>{
-      if (ev.key==='Escape') {
+  const [menu, setMenu] = useState(false)
+  const header = useRef<HTMLElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    const outside = (ev: Event) => {
+      const target = ev.target as Element
+      if (!header.current?.contains(target) || target.closest('.palette-menu,.download'))
         setMenu(false)
-        menuButton.current?.focus({preventScroll:true})
+    }
+    const escape = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setMenu(false)
+        menuButton.current?.focus({ preventScroll: true })
       }
     }
-    const large=window.matchMedia('(min-width:831px)')
-    const close=()=>setMenu(false)
-    document.addEventListener('pointerdown',outside)
-    document.addEventListener('focusin',outside)
-    document.addEventListener('keydown',escape)
-    large.addEventListener('change',close)
-    return ()=>{
-      document.removeEventListener('pointerdown',outside)
-      document.removeEventListener('focusin',outside)
-      document.removeEventListener('keydown',escape)
-      large.removeEventListener('change',close)
+    const large = window.matchMedia('(min-width:831px)')
+    const close = () => setMenu(false)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', escape)
+    large.addEventListener('change', close)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('keydown', escape)
+      large.removeEventListener('change', close)
     }
-  },[menu])
-  useEffect(()=>setMenu(false),[page])
+  }, [menu])
+  useEffect(() => setMenu(false), [page])
   useEffect(() => {
     const navigate = () => {
       const value = getPalette()
       changePalette(value)
       setPalette(value)
     }
-    window.addEventListener('popstate',navigate)
-    return () => window.removeEventListener('popstate',navigate)
-  },[])
-  return <MotionContext.Provider value={{running,fps,toggle:()=>setMotion(!running),change}}>
-    <LineworkProvider fps={fps} running={running}>
-      <PrintGrain />
-      <div className="shell">
-        <header ref={header} className="site-header" data-open={menu}>
-          <a href="#components" className="brand" onClick={()=>{setMenu(false);window.scrollTo(0,0)}}><Mark/>Linework</a>
-          <div className="nav-shelf" id="navigation">
-            <nav onClick={()=>setMenu(false)} aria-label="Main navigation">
-              {Object.entries(pages).map(([id,label])=>
-                <a key={id} href={'#'+id} aria-current={page===id?'page':undefined}>
-                  <span>{label}{page===id&&<Underline short />}</span>
-                </a>)}
-            </nav>
+    window.addEventListener('popstate', navigate)
+    return () => window.removeEventListener('popstate', navigate)
+  }, [])
+  return (
+    <MotionContext.Provider
+      value={{ running, fps, toggle: () => setMotion(!running), change }}
+    >
+      <LineworkProvider fps={fps} running={running}>
+        <PrintGrain />
+        <div className="shell">
+          <header ref={header} className="site-header" data-open={menu}>
+            <a
+              href="#components"
+              className="brand"
+              onClick={() => {
+                setMenu(false)
+                window.scrollTo(0, 0)
+              }}
+            >
+              <Mark />
+              Linework
+            </a>
+            <div className="nav-shelf" id="navigation">
+              <nav onClick={() => setMenu(false)} aria-label="Main navigation">
+                {Object.entries(pages).map(([id, label]) => (
+                  <a key={id} href={'#' + id} aria-current={page === id ? 'page' : undefined}>
+                    <span>
+                      {label}
+                      {page === id && <Underline short />}
+                    </span>
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div className="head-actions">
+              <PaletteMenu value={palette} change={changePalette} />
+              <a href={kitUrl()} className="solid download" download="linework.zip">
+                <Icon name="download" size={17} />
+                Download kit
+              </a>
+              <button
+                ref={menuButton}
+                className="menu"
+                onClick={(ev) => {
+                  setMenu(!menu)
+                  if (!menu && !ev.detail)
+                    requestAnimationFrame(() =>
+                      header.current
+                        ?.querySelector<HTMLElement>('nav a')
+                        ?.focus({ preventScroll: true })
+                    )
+                }}
+                aria-expanded={menu}
+                aria-controls="navigation"
+                aria-label="Menu"
+              >
+                <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24">
+                  <path d="M3 8H21" />
+                  <path d="M3 16H21" />
+                </svg>
+              </button>
+            </div>
+          </header>
+          <div hidden={page !== 'components'}>
+            <Gallery active={page === 'components'} />
           </div>
-          <div className="head-actions">
-          <PaletteMenu value={palette} change={changePalette}/>
-          <a href={kitUrl()} className="solid download" download="linework.zip"><Icon name="download" size={17}/>Download kit</a>
-          <button ref={menuButton} className="menu" onClick={ev=>{
-            setMenu(!menu)
-            if (!menu && !ev.detail) requestAnimationFrame(()=>header.current?.querySelector<HTMLElement>('nav a')?.focus({preventScroll:true}))
-          }} aria-expanded={menu} aria-controls="navigation" aria-label="Menu">
-            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24">
-              <path d="M3 8H21"/><path d="M3 16H21"/>
-            </svg>
-          </button>
-          </div>
-        </header>
-        <div hidden={page!=='components'}><Gallery active={page==='components'}/></div>
-        {studio && <div hidden={page!=='studio'}><Studio active={page==='studio'} theme={palette}/></div>}
-        {source!==undefined && <div hidden={page!=='source'}>
-          <Suspense fallback={<main aria-busy="true" className="loading-kit">Opening source…</main>}><Source path={source}/></Suspense>
-        </div>}
-        {page==='about' && <About/>}
-        <footer><a href="#components" className="brand" onClick={()=>window.scrollTo(0,0)}><Mark/>Linework</a>
-          <button className="text-button" onClick={()=>window.scrollTo({top:0,behavior:systemReduced?'instant':'smooth'})}>
-            Back to top <Icon name="arrow" size={15}/></button>
-        </footer>
-      </div>
-    </LineworkProvider>
-  </MotionContext.Provider>
+          {studio && (
+            <div hidden={page !== 'studio'}>
+              <Studio active={page === 'studio'} theme={palette} />
+            </div>
+          )}
+          {source !== undefined && (
+            <div hidden={page !== 'source'}>
+              <Suspense
+                fallback={
+                  <main aria-busy="true" className="loading-kit">
+                    Opening source…
+                  </main>
+                }
+              >
+                <Source path={source} />
+              </Suspense>
+            </div>
+          )}
+          {page === 'about' && <About />}
+          <footer>
+            <a href="#components" className="brand" onClick={() => window.scrollTo(0, 0)}>
+              <Mark />
+              Linework
+            </a>
+            <button
+              className="text-button"
+              onClick={() =>
+                window.scrollTo({ top: 0, behavior: systemReduced ? 'instant' : 'smooth' })
+              }
+            >
+              Back to top <Icon name="arrow" size={15} />
+            </button>
+          </footer>
+        </div>
+      </LineworkProvider>
+    </MotionContext.Provider>
+  )
 }
