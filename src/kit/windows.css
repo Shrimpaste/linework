@@ -32,21 +32,24 @@
 .lw-frames label:has(:focus-visible) { outline:2px solid currentColor; outline-offset:2px }
 .lw-frames svg { width:100%; height:auto }
 .lw-window {
+  --lw-bar:36px; --lw-border:2px;
   position:absolute; top:0; left:0; box-sizing:border-box; display:flex; flex-direction:column;
   z-index:3; border-radius:10px; border:1px solid #2827222a; overflow:hidden;
   max-width:100%; max-height:100%; background:var(--lw-paper,#faf9f5); color:var(--lw-ink,#191917);
   box-shadow:0 8px 22px #1d1c1712,0 2px 4px #1d1c1709;
   animation:lw-window-open .18s ease-out;
 }
-.lw-window[data-expanded=true] { inset:0; width:100%; height:100% }
-.lw-window-bar { display:flex; align-items:center; border-bottom:1px solid #25231a1f; padding:0 6px 0 13px; flex:none }
+.lw-window[data-expanded=true] { height:100% }
+.lw-window[data-minimized=true] { height:calc(var(--lw-bar) + var(--lw-border)) }
+.lw-window-bar { display:flex; align-items:center; height:var(--lw-bar); border-bottom:1px solid #25231a1f; padding:0 6px 0 13px; flex:none; box-sizing:border-box }
 .lw-window[data-minimized=true] .lw-window-bar { border:0 }
 .lw-handle {
   font:13px/1.4 var(--lw-mono,monospace); cursor:grab; touch-action:none; user-select:none;
-  display:flex; align-items:center; gap:10px; height:36px; flex:1; min-width:0;
+  display:flex; align-items:center; gap:10px; height:var(--lw-bar); flex:1; min-width:0;
 }
 .lw-handle svg { flex:none; opacity:.48 }
 .lw-handle:active { cursor:grabbing }
+.lw-window[data-expanded=true] > .lw-window-bar .lw-handle { cursor:default }
 .lw-handle span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
 .lw-window-bar button {
   width:28px; height:28px; flex:none; display:grid; place-items:center; border:0; border-radius:5px; color:inherit;
@@ -55,6 +58,7 @@
 .lw-window-bar button:hover { background:#20201a0d }
 .lw-handle:focus-visible, .lw-window-bar button:focus-visible { outline:1px solid currentColor; outline-offset:-2px }
 .lw-window-content { overflow:auto; flex:1; min-height:0 }
+.lw-window[data-minimized=true] > .lw-window-content { overflow:hidden }
 @keyframes lw-window-open { from { opacity:0; transform:translateY(3px) } }
 @media(prefers-reduced-motion:reduce) {
   .lw-window, .lw-divider span, .lw-frames label { animation:none; transition:none }

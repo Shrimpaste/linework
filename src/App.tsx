@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Artwork, Mark, PrintGrain, Underline } from './Artwork'
 import { Icon } from './kit/icons'
@@ -11,6 +11,9 @@ import { getPalette, setPalette } from './palettes'
 import { PaletteMenu } from './PaletteMenu'
 import { Studio } from './studio/Studio'
 import { Copy } from './Copy'
+import { About } from './About'
+const Source=lazy(()=>import('./source/Source'))
+const Syntax=lazy(()=>import('./source/Document').then(m=>({default:m.Syntax})))
 
 function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -33,17 +36,18 @@ function Detail({ entry, close }: { entry: typeof catalog[number]; close:()=>voi
   return <Dialog title={entry.name} close={close}>
     <Plate item={entry} />
     <div className="snippet-tools">
-      <span>React</span>
+      <a href={'#source/src/examples/'+entry.id+'.tsx'} className="text-button" onClick={close}>React <Icon name="open" size={14}/></a>
       <Copy text={source} label="Copy code" />
     </div>
-    <pre><code>{source}</code></pre>
+    <pre tabIndex={0}><Suspense fallback={<code>{source}</code>}><Syntax path={entry.id+'.tsx'} text={source}/></Suspense></pre>
   </Dialog>
 }
 
-function Gallery() {
+function Gallery({active}:{active:boolean}) {
   const [group, setGroup] = useState<Group>('All')
   const [version, setVersion] = useState(0)
   const [selected, setSelected] = useState<typeof catalog[number]>()
+  useEffect(()=>{if(!active)setSelected(undefined)},[active])
   return <main>
     <section className="hero" aria-labelledby="title">
       <div className="headline">
@@ -78,10 +82,16 @@ function Gallery() {
   </main>
 }
 
+const pages = { components:'Components',studio:'Studio',source:'Source',about:'About' }
+function route() {
+  const [page,...rest]=location.hash.slice(1).split('/')
+  return {page:page==='playground'?'studio':Object.hasOwn(pages,page)?page:'components',path:rest.join('/')}
+}
+
 export function App() {
-  const [playground,setPlayground] = useState(['#studio','#playground'].includes(location.hash))
+  const [{page,path},setPage] = useState(route)
+  const [visitedStudio,visitStudio] = useState(page==='studio')
   const [palette,changePalette] = useState(getPalette)
-  const [about,setAbout] = useState(false)
   const [fps,change] = useState(8)
   const systemReduced = useReducedMotion()
   const [motion,setMotion] = useState<boolean>()
@@ -116,10 +126,11 @@ export function App() {
   },[menu])
   useEffect(() => {
     const hash = () => {
-      setPlayground(['#studio','#playground'].includes(location.hash))
+      const next=route()
+      setPage(next)
+      if(next.page==='studio')visitStudio(true)
       setMenu(false)
-      setAbout(false)
-      window.scrollTo(0,0)
+      if (page!==route().page) window.scrollTo(0,0)
     }
     const navigate = () => {
       const value = getPalette()
@@ -132,7 +143,7 @@ export function App() {
       window.removeEventListener('hashchange',hash)
       window.removeEventListener('popstate',navigate)
     }
-  },[])
+  },[page])
   return <MotionContext.Provider value={{running,fps,toggle:()=>setMotion(!running),change}}>
     <LineworkProvider fps={fps} running={running}>
       <PrintGrain />
@@ -141,9 +152,10 @@ export function App() {
           <a href="#components" className="brand" onClick={()=>{setMenu(false);window.scrollTo(0,0)}}><Mark/>Linework</a>
           <div className="nav-shelf" id="navigation">
             <nav onClick={()=>setMenu(false)} aria-label="Main navigation">
-              <a href="#components" aria-current={!playground?'page':undefined}><span>Components{!playground&&<Underline short />}</span></a>
-              <a href="#studio" aria-current={playground?'page':undefined}><span>Studio{playground&&<Underline short />}</span></a>
-              <button onClick={()=>setAbout(true)}><span>About</span></button>
+              {Object.entries(pages).map(([id,label])=>
+                <a key={id} href={'#'+id} aria-current={page===id?'page':undefined}>
+                  <span>{label}{page===id&&<Underline short />}</span>
+                </a>)}
             </nav>
           </div>
           <div className="head-actions">
@@ -159,22 +171,15 @@ export function App() {
           </button>
           </div>
         </header>
-        <div hidden={playground}><Gallery /></div>
-        <div hidden={!playground}><Studio active={playground} theme={palette}/></div>
+        <div hidden={page!=='components'}><Gallery active={page==='components'}/></div>
+        {visitedStudio && <div hidden={page!=='studio'}><Studio active={page==='studio'} theme={palette}/></div>}
+        {page==='source' && <Suspense fallback={<main aria-busy="true" className="loading-kit">Opening source…</main>}><Source path={path}/></Suspense>}
+        {page==='about' && <About/>}
         <footer><a href="#components" className="brand" onClick={()=>window.scrollTo(0,0)}><Mark/>Linework</a>
           <button className="text-button" onClick={()=>window.scrollTo({top:0,behavior:systemReduced?'instant':'smooth'})}>
             Back to top <Icon name="arrow" size={15}/></button>
         </footer>
       </div>
-      {about && <Dialog title="About Linework" close={()=>setAbout(false)}>
-        <div className="about">
-          <p>Linework is a set of {catalog.length} React components for drawing and working with code.</p>
-          <p>Line boil comes from redrawing a stroke with small changes in pressure and position. Switch it off to hold the lines still.</p>
-          <p>Try any control, then select its name to copy the example. In <a href="#studio">Studio</a>, you can edit a drawing, inspect its pixels and export an SVG.</p>
-          <hr />
-          <p>Independent work inspired by the illustrations in <a href="https://assets.claude.com/ea738626e8e62361b11c53310fcbe4067e34f314.pdf#page=7" target="_blank" rel="noreferrer">Claude Cowork</a> and <a href="https://www.anthropic.com/research" target="_blank" rel="noreferrer">Anthropic Research</a>.</p>
-        </div>
-      </Dialog>}
     </LineworkProvider>
   </MotionContext.Provider>
 }

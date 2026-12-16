@@ -13,6 +13,11 @@
   src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
   font-weight: 400; font-display: swap;
 }
+@font-face {
+  font-family:'JetBrains Mono';
+  src:url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight:100 800; font-display:swap;
+}
 :root {
   --paper: #faf9f5;
   --ink: #191917;
@@ -24,6 +29,7 @@
   --sans: 'DM Sans', Arial, sans-serif;
   --serif: 'Source Serif', Georgia, serif;
   --mono: 'Plex Mono', monospace;
+  --code:'JetBrains Mono', Consolas, monospace;
   --lw-font: var(--sans);
   --lw-serif: var(--serif);
   --lw-mono: var(--mono);
@@ -181,11 +187,15 @@ dialog::backdrop { background-color:#211f1b59; backdrop-filter:blur(3px) }
 .quiet-icon:hover { background:#ebe9e1 }
 .snippet-tools { display:flex; justify-content:space-between; align-items:center; font-size:15px; margin:18px 0 7px }
 pre { background:#f0eee6; margin:0; border-radius:9px; padding:18px; white-space:pre-wrap; overflow-wrap:anywhere }
-code { font:13px/1.6 var(--mono) }
-.about p { font-size:17px; line-height:1.5; margin-bottom:16px }
-.about a { text-decoration:underline; text-underline-offset:2px }
-.about hr { border:0; border-top:1px solid var(--rule); margin:23px 0 }
-.about p:last-child { font-size:14px; color:var(--muted); margin-bottom:0 }
+code { font:400 13.5px/1.66 var(--code); font-variant-ligatures:none; tab-size:2; letter-spacing:normal }
+.dialog-inner pre { background:#f1efe8; padding:17px 18px; border-radius:5px; white-space:pre; overflow:auto; max-height:44dvh }
+.dialog-inner pre:focus-visible { outline:1px solid var(--accent) }
+.hljs-keyword,.hljs-tag .hljs-name,.hljs-selector-tag,.hljs-literal { color:#9f472c }
+.hljs-title,.hljs-title.class_,.hljs-name,.hljs-selector-class { color:#644d95 }
+.hljs-variable,.hljs-built_in,.hljs-number,.hljs-meta { color:#814927 }
+.hljs-attr,.hljs-attribute,.hljs-property,.hljs-type { color:#365e87 }
+.hljs-string,.hljs-regexp { color:#32614f }
+.hljs-comment,.hljs-quote { color:#6b695f }
 @keyframes enter { from { opacity:0;transform:translateY(6px) } to { opacity:1;transform:none } }
 @media(max-width:1130px) {
   .shell { width:89% }
@@ -242,7 +252,7 @@ code { font:13px/1.6 var(--mono) }
     padding:12px 3px; border-top:1px solid var(--rule); text-align:left; letter-spacing:-.033em;
     opacity:0; transform:translateY(-4px); transition:transform .17s,opacity .17s; counter-increment:links;
   }
-  nav button { border-bottom:1px solid var(--rule) }
+  nav a:last-child { border-bottom:1px solid var(--rule) }
   nav :is(a,button)::before { content:counter(links,decimal-leading-zero); color:var(--muted); font:12px var(--mono); letter-spacing:0 }
   nav [aria-current=page] { color:var(--ink) }
   nav [aria-current=page]::before { color:var(--accent) }
@@ -291,6 +301,8 @@ code { font:13px/1.6 var(--mono) }
   .caption { padding-top:13px; font-size:16px; gap:10px }
   footer { margin-top:52px; padding:24px 0 }
   .dialog-inner { padding:20px }
+  .dialog-inner pre { padding:13px 11px }
+  .dialog-inner code { font-size:12px }
   .dialog-heading h2 { font-size:32px }
 
 
