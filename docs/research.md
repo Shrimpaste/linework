@@ -1,0 +1,36 @@
+# Linework · 视觉取样与设计记录
+
+观察日期 2026-12-17（香港时间）。这是独立制作的 React 示例和组件。页面不加载第三方图像、视频或品牌字体。下面给出取样位置，便于把观察与自己的设计取舍分开。
+
+## 01　产品、研究与阅读
+
+| 一手页面 | 实际观察 | 在 Linework 中的取舍 |
+| --- | --- | --- |
+| [Claude 产品总览](https://claude.com/product/overview) | 1440 像素宽的浏览器中，主标题为 72 / 79.2 像素的衬线体。菜单和选项小得多。浅底上，主操作用近黑底白字。往下滚动有彩色叠纸和局部演示。 | 让标题和插画在同一个纸面上。导航、筛选、下载按钮使用直立无衬线体和明确的点击区域。 |
+| [Claude Code](https://claude.com/product/claude-code) 与 [教育产品](https://claude.com/solutions/education) | 同宽下 H1 分别取 64 / 70.4 和 112 / 123.2 像素。在 Code 的更新列表旁，只有一个小线描礼花，正文仍然排得很直。 | 按版心调整字号。线条可以有笔压、停顿和不对称，正文基线和焦点框保持不动。 |
+| [Anthropic 研究索引](https://www.anthropic.com/research)、[可解释性分区](https://www.anthropic.com/research/team/interpretability) | 实测页面色为 #faf9f5，文字为 #141413。索引有团队、筛选、列表和图集层次。缩略图里有一根跨越方格纸与山景的黑线，也有在浅绿、陶土色底上用不规整轮廓重复的小方块。 | 色面承担分组，统一图版大小。细线和短标题组织目录。把曲线的变化放在控件上，保留大片纯色。 |
+| [研究正文](https://www.anthropic.com/research/tracing-thoughts-language-model) 与 [新闻页](https://www.anthropic.com/news) | 正文较窄，以行间距组织阅读。新闻索引里的线条、元数据和粗标题形成更紧凑的层次。 | 首页以操作为主，说明留在按需打开的介绍和组件详情里。 |
+
+这些是一次访问的样本。官网会改版，上表字号不是通用设计规范。Claude 当前首页也有实拍镜头，选取手绘部分是这次创作的明确偏好。
+
+## 02　笔触与纸片
+
+- [Cowork 产品指南，第 7 页](https://assets.claude.com/ea738626e8e62361b11c53310fcbe4067e34f314.pdf#page=7) 在灰绿色底纸上用一条黑色回折线概括手指，用留白交代物体。指尖转折处较厚，手腕没有封口。这是主插画取舍线条密度的参照。
+- [How Anthropic teams use Claude Code，封面](https://assets.claude.com/58284b19e702b49db9302d5b6f135ad8871e7658.pdf#page=1) 用陶土色、白色投影幕和黑色记号笔叠出动作。幕布两侧几乎全靠色差成立。将同样的图底关系放在按钮、开关和白色纸片中。
+- [Legal team 指南，第 9 页](https://assets.claude.com/c95395f754f3ca24d46eb352f0c0a71266c36c13.pdf#page=9) 的锤子斜穿白色爆裂形。黑线在图形内外都保持清楚。借用这种尺度差，画短促的响应笔画。
+- [设计师 Sarah Lynch 的 Claude 广告项目](https://sarahlynch.design/project/claude-illustrated-ads) 有灯塔、手、信封和一组开关的解法。每个小图只表现一个动作，省掉材质建模和写实阴影。
+- [The Subtext 对 Anthropic 品牌团队的采访](https://www.thesubtext.online/all/anthropic-interview) 中，Tim Belonax 谈到书籍感的衬线、另一种更理性的无衬线体、陶土的颜色与随手涂鸦的线条。界面文案因此只保留名称、动作、状态和必要说明。
+
+## 03　发布视频
+
+用公开视频版本抽取连续帧和间隔帧，观察开场、按下、反馈和停顿。下列时间为近似位置。抽样不用于推断原片的绘制软件或实际帧率。
+
+| 片段 | 能在画面中看到什么 | 交互决定 |
+| --- | --- | --- |
+| [Introducing Claude for Chrome](https://launchcuts.app/films/anthropic/claude-for-chrome) · [产品说明](https://claude.com/resources/articles/claude-for-chrome) | 对开场每 0.12 秒取样。约 2–3 秒，弯钩旋入，浅色块铺出屏幕，墨线折成光标。随后光标跨出屏幕，位置与浏览器实录接上。静止时边缘也有细微变化。 | 首图用一笔连续轨迹把动作和形状相连。将轮廓重描与整体位移分开，保留动作后的停留。 |
+| [Introducing Claude 3.7 Sonnet](https://launchcuts.app/films/anthropic/claude-3-7-sonnet) · [产品发布](https://www.anthropic.com/news/claude-3-7-sonnet) | 取样前 12 秒及随后的界面。约 7–11 秒，镜头集中到选项的一行、勾、发送键。其余区域压低对比度。 | 选中时先给落点和短笔画。选项和背景保持稳定，减少无关运动。 |
+| [Introducing Claude Design](https://www.youtube.com/watch?v=t_LBECIQQqs) · [分镜版本](https://launchcuts.app/films/anthropic/claude-design) · [发布页](https://www.anthropic.com/news/claude-design-anthropic-labs) | 片头每 0.28 秒取样。约 0.7 秒悬停出现柔和底色，约 1.5–2.5 秒控件原位展开成输入面板。后续镜头放大滑杆、开关和按钮分别演示。 | 提供原位试玩、参数调节和放大查看。焦点是用户正在动的那一个控件。 |
+
+## 04　这次的原创选择
+
+项目名、图案、曲线坐标、颜色搭配、帧率档位、轮廓扰动和每种控件的反馈均为本项目设计。沸腾线指同一笔画在不同帧里被轻微重画。全局重描可以关闭，控件仍可使用。页面静音。研究截图和取样帧不随项目分发。

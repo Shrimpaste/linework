@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.art-study/
+.qa/
+*.log
+.DS_Store
+Thumbs.db
+.env*
+!.env.example
