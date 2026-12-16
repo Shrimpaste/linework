@@ -4,7 +4,8 @@ import { Artwork, Mark, PrintGrain, Underline } from './Artwork'
 import { Icon } from './kit/icons'
 import { LineworkProvider, useReducedMotion } from './kit'
 import { MotionContext, MotionControls } from './motion'
-import { catalog, example, groups, Plate } from './catalog'
+import { catalog, groups, Plate } from './catalog'
+import { example } from './examples'
 import type { Group } from './catalog'
 import { Playground } from './Playground'
 
@@ -25,7 +26,7 @@ function Dialog({ title, children, close }: { title: string; children: ReactNode
 }
 
 function Detail({ entry, close }: { entry: typeof catalog[number]; close:()=>void }) {
-  const source = example(entry)
+  const source = example(entry.id)
   const [copied,setCopied] = useState(false)
   const code = useRef<HTMLElement>(null)
   async function copy() {
@@ -81,9 +82,10 @@ function Gallery() {
       <div className="grid" key={version}>
         {catalog.map((item,i) => <article key={item.id} hidden={group !== 'All' && group !== item.group} aria-label={item.name}>
           <Plate item={item} />
-          <button className="caption" onClick={()=>setSelected(item)} aria-label={String(i+1).padStart(2,'0') + ' ' + item.name + ' — View code'}>
+          <button className="caption" onClick={()=>setSelected(item)}>
             <span className="number">{String(i+1).padStart(2,'0')}</span>
             <span>{item.name}</span>
+            <span className="sr-only">View code</span>
             <Icon name="code" size={20}/>
           </button>
         </article>)}
@@ -134,7 +136,7 @@ export function App() {
       </div>
       {about && <Dialog title="About Linework" close={()=>setAbout(false)}>
         <div className="about">
-          <p>Linework is a set of twelve React components drawn with SVG.</p>
+          <p>Linework is a set of {catalog.length} React components for drawing and working with code.</p>
           <p>Line boil comes from redrawing a stroke with small changes in pressure and position. Switch it off to hold the lines still.</p>
           <p>Try any control, then select its name to copy the example. In the <a href="#playground">playground</a>, you can draw and export your own SVG.</p>
           <hr />

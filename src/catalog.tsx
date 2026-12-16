@@ -2,17 +2,18 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Heart, Progress, Rating, Rosette, Segments, SendButton, SkySwitch, SpringSlider, Stepper, SwatchSelect, TextField, TickBox } from './kit'
 import { Icon } from './kit/icons'
+import { examples } from './examples'
 import { useMotion } from './motion'
+import { PixelDemo, ReelDemo, SplitDemo, TraceDemo, TreeDemo, WindowDemo } from './ToolDemos'
 
-export const groups = ['All', 'Controls', 'Selection', 'Feedback'] as const
+export const groups = ['All', 'Controls', 'Selection', 'Feedback', 'Tools'] as const
 export type Group = (typeof groups)[number]
 type Entry = {
   name: string
-  id: string
+  id: keyof typeof examples
   group: Exclude<Group,'All'>
   color: string
   demo: () => ReactNode
-  code: string
 }
 
 function SwitchExample() {
@@ -68,38 +69,25 @@ function SpinnerExample() {
 }
 
 export const catalog: Entry[] = [
-  { name:'Button', id:'SendButton', group:'Controls', color:'#efc5af', demo: () => <SendButton />,
-    code:'<SendButton label="Send" done="Sent" />' },
-  { name:'Switch', id:'SkySwitch', group:'Selection', color:'#c2d5cf', demo: SwitchExample,
-    code:'const [on, setOn] = useState(true)\nreturn <SkySwitch label="Daylight" checked={on} onChange={setOn} />' },
-  { name:'Slider', id:'SpringSlider', group:'Controls', color:'#cecee6', demo: SliderExample,
-    code:'const [value, setValue] = useState(63)\nreturn <SpringSlider label="Amount" value={value} onChange={setValue} />' },
-  { name:'Checkbox', id:'TickBox', group:'Selection', color:'#e6dfd1', demo: Checklist,
-    code:'const [done, setDone] = useState(false)\nreturn <TickBox label="Sketch" checked={done} onChange={setDone} />' },
-  { name:'Loader', id:'Rosette', group:'Feedback', color:'#e69c7e', demo: SpinnerExample,
-    code:'<Rosette label="Loading" />' },
-  { name:'Stepper', id:'Stepper', group:'Controls', color:'#e8dbab', demo: StepExample,
-    code:'const [n, setN] = useState(3)\nreturn <Stepper label="Copies" value={n} onChange={setN} />' },
-  { name:'Text field', id:'TextField', group:'Controls', color:'#c7d6e4', demo: TextExample,
-    code:'const [text, setText] = useState("")\nreturn <TextField label="Name" placeholder="Your name" value={text} onChange={setText} />' },
-  { name:'Favorite', id:'Heart', group:'Feedback', color:'#e7d1cc', demo: FavoriteExample,
-    code:'const [liked, setLiked] = useState(true)\nreturn <Heart checked={liked} onChange={setLiked} />' },
-  { name:'Rating', id:'Rating', group:'Feedback', color:'#d3dac1', demo: RatingExample,
-    code:'const [rating, setRating] = useState(3)\nreturn <Rating value={rating} onChange={setRating} />' },
-  { name:'Segmented control', id:'Segments', group:'Selection', color:'#e6d4b8', demo: ModeExample,
-    code:'const [medium, setMedium] = useState("Ink")\nreturn <Segments label="Medium" options={["Ink", "Chalk", "Pen"]} value={medium} onChange={setMedium} />' },
-  { name:'Select', id:'SwatchSelect', group:'Selection', color:'#cccfbd', demo: SwatchExample,
-    code:'const [color, setColor] = useState("Clay")\nreturn <SwatchSelect label="Color" options={{ Clay: "#d77757", Moss: "#768b6b", Iris: "#9091bd" }} value={color} onChange={setColor} />' },
-  { name:'Progress', id:'Progress', group:'Feedback', color:'#d4c9da', demo: ProgressExample,
-    code:'<Progress value={60} />' },
+  { name:'Button', id:'SendButton', group:'Controls', color:'#efc5af', demo: () => <SendButton /> },
+  { name:'Switch', id:'SkySwitch', group:'Selection', color:'#c2d5cf', demo: SwitchExample },
+  { name:'Slider', id:'SpringSlider', group:'Controls', color:'#cecee6', demo: SliderExample },
+  { name:'File tree', id:'FileTree', group:'Tools', color:'#e9e4db', demo: TreeDemo },
+  { name:'Pixel type', id:'PixelText', group:'Tools', color:'#22221f', demo: PixelDemo },
+  { name:'Tool chain', id:'ToolChain', group:'Tools', color:'#e5dfc6', demo: TraceDemo },
+  { name:'Checkbox', id:'TickBox', group:'Selection', color:'#e6dfd1', demo: Checklist },
+  { name:'Loader', id:'Rosette', group:'Feedback', color:'#e69c7e', demo: SpinnerExample },
+  { name:'Stepper', id:'Stepper', group:'Controls', color:'#e8dbab', demo: StepExample },
+  { name:'Text field', id:'TextField', group:'Controls', color:'#c7d6e4', demo: TextExample },
+  { name:'Favorite', id:'Heart', group:'Feedback', color:'#e7d1cc', demo: FavoriteExample },
+  { name:'Rating', id:'Rating', group:'Feedback', color:'#d3dac1', demo: RatingExample },
+  { name:'Window', id:'FloatingWindow', group:'Tools', color:'#d0c9df', demo: WindowDemo },
+  { name:'Split view', id:'SplitView', group:'Tools', color:'#eac6ab', demo: SplitDemo },
+  { name:'Frame strip', id:'FrameStrip', group:'Tools', color:'#c7d9d5', demo: ReelDemo },
+  { name:'Segmented control', id:'Segments', group:'Selection', color:'#e6d4b8', demo: ModeExample },
+  { name:'Select', id:'SwatchSelect', group:'Selection', color:'#cccfbd', demo: SwatchExample },
+  { name:'Progress', id:'Progress', group:'Feedback', color:'#d4c9da', demo: ProgressExample },
 ]
-
-export function example(item: Entry) {
-  const body = item.code.startsWith('const') ? item.code : 'return ' + item.code
-  return (body.startsWith('const') ? 'import { useState } from "react"\n' : '')
-    + 'import { ' + item.id + ' } from "./kit"\n\n'
-    + 'export default function Example() {\n  ' + body.replaceAll('\n','\n  ') + '\n}'
-}
 
 export function Plate({ item }: { item: Entry }) {
   const Demo = item.demo

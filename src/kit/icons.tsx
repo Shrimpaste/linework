@@ -1,6 +1,17 @@
 import type { SVGProps } from 'react'
 
 const symbols = {
+  minus: 'M4 12h16',
+  plus: 'M4 12h16M12 4v16',
+  eye: 'M2 12C7 3 17 3 22 12 17 21 7 21 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+  hidden: 'M3 3l18 18M6 6Q3 9 2 12Q9 22 16 17M10 5Q17 4 22 12l-2 3',
+  pen: 'm4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-7 2zM14 5l5 5M4 15l5 5',
+  pointer: 'M4 3 21 12l-8 1-4 8z',
+  enter: 'M20 5v9H4m6-6-6 6 6 6',
+  file: 'M5 3h9l5 5v13H5zM14 3v6h5',
+  folder: 'M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z',
+  terminal: 'm4 5 7 7-7 7m9 0h8',
+  panel: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM10 3v18',
   download: 'M12 2.8v12.5m-5-5 5 5 5-5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   close: 'M5 5l14 14M5 19 19 5',

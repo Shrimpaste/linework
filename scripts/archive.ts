@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { strToU8, zipSync } from 'fflate'
 import type { Plugin } from 'vite'
+import { example, examples } from '../src/examples'
 
 function bundle() {
   const files: Record<string, Uint8Array> = {}
@@ -18,6 +19,9 @@ function bundle() {
     devDependencies:{ '@types/react':t1, '@types/react-dom':t2, vite, typescript },
   },null,2))
   const config = JSON.parse(readFileSync('tsconfig.json','utf8'))
+  for (const id of Object.keys(examples) as Array<keyof typeof examples>) {
+    add('src/examples/'+id+'.tsx', example(id,'../kit') + '\n')
+  }
   config.compilerOptions.types = ['vite/client']
   config.include = ['src']
   add('tsconfig.json',JSON.stringify(config,null,2))
@@ -42,7 +46,8 @@ function App() {
 createRoot(document.getElementById('root')!).render(<App />)
 `)
   add('README.md',readFileSync('src/kit/README.md','utf8'))
-  return zipSync(files, { level: 6 })
+  // A content-identical archive should keep its hash across requests.
+  return zipSync(files, { level: 6, mtime:new Date(2025,0,1) })
 }
 
 export function downloadKit(): Plugin {

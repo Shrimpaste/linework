@@ -1,6 +1,6 @@
 # Linework
 
-The starter includes all 12 controls. Use Node 22.12+ and run `npm install`, then `npm run dev`. Run `npm run build` to create a static site.
+The starter includes 18 controls and an example of each in `src/examples`. Use Node 22.12+ and run `npm install`, then `npm run dev`. Run `npm run build` to create a static site.
 
 For an existing React and TypeScript app, copy `src/kit` into your source directory. Import from `./kit` to include the scoped CSS. Enable `allowImportingTsExtensions` when type-checking without emitting files.
 
@@ -11,6 +11,12 @@ Wrap components in `<LineworkProvider fps={8}>`. Pass `running={false}` to stop 
 - `SpringSlider`, `Stepper` and `Rating` accept numeric value, onChange and label. Ranges are 0–100, min–max and 1–5.
 - `TextField`, `Segments` and `SwatchSelect` accept string value, onChange and label. Segments uses an array of strings for options. SwatchSelect uses an object mapping names to CSS colors.
 - `Rosette` accepts paused and label. `Progress` accepts a value from 0 to 100 and a label.
+- `PixelText` accepts text, pixel size and cursor. The built-in bitmap alphabet covers Latin capitals, digits and common punctuation.
+- `FileTree` accepts an array of file paths, a selected value and onOpen. Use Arrow keys, Home, End and Enter to navigate.
+- `ToolChain` takes steps with name, result, optional detail and state. Use it for the results of your own operations.
+- `FloatingWindow` needs a positioned parent with a size. Drag the title or focus it and move with arrow keys.
+- `SplitView` clips two equal-sized layers called before and after. Set the parent's height, provide a value between 0 and 100 and handle onChange.
+- `FrameStrip` accepts count, a zero-based value, onChange and an optional renderFrame callback.
 
 To customize, set --lw-ink, --lw-paper, --lw-clay, --lw-font and --lw-serif on an ancestor. Keep appropriate contrast.
 

@@ -1,0 +1,79 @@
+/* The tree and the activity list share the same disclosure motion.
+   The baseline moves at most 3px. Expansion does the rest. */
+.lw-tree, .lw-chain {
+  --ease: cubic-bezier(.18,.66,.23,1);
+  color: inherit;
+  text-align: left;
+  width:100%;
+  line-height:1.45;
+  font-size:14px;
+  box-sizing:border-box;
+}
+.lw-tree *, .lw-chain * { box-sizing:border-box }
+.lw-tree-row, .lw-step-name {
+  display:flex;
+  align-items:center;
+  color:inherit;
+  border:0;
+  margin:0;
+  padding:0;
+  background:none;
+  outline-offset:-1px;
+  font:inherit;
+  text-align:left;
+}
+.lw-tree-row { height:32px; width:100%; gap:7px; cursor:pointer; padding:0 8px; border-radius:6px }
+.lw-tree-row span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.lw-tree-row svg, .lw-step-name svg { display:block; flex:none; color:inherit; opacity:.72 }
+.lw-tree-row:hover { background:color-mix(in srgb,currentColor 5%,transparent) }
+.lw-tree-row[aria-selected=true] { background:color-mix(in srgb,currentColor 9%,transparent); font-weight:540 }
+.lw-tree-row[aria-selected=true] svg { color:var(--lw-clay,#bf563a); opacity:1 }
+.lw-tree-row:focus-visible, .lw-step-name:focus-visible { outline:1.5px solid currentColor; outline-offset:-2px }
+.lw-spacer { flex:none; width:13px }
+.lw-twist { transition: transform .24s var(--ease) }
+[aria-expanded=false] > .lw-twist { transform: rotate(-90deg) }
+.lw-cut { overflow:hidden; min-height:0; min-width:0 }
+.lw-guide { margin-left:14px; padding-left:4px; border-left:1px solid color-mix(in srgb,currentColor 17%,transparent) }
+.lw-children {
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  transition:grid-template-rows .22s var(--ease),opacity .14s;
+}
+.lw-children[data-open=true] { grid-template-rows:1fr; opacity:1; transition-duration:.35s,.18s }
+.lw-children[data-open=true] > .lw-cut > .lw-guide > .lw-branch {
+  animation: lw-unfold .23s var(--ease) calc(var(--index) * 26ms) backwards;
+}
+.lw-pixels { display:block; max-width:100%; height:auto }
+.lw-cursor { animation:lw-blink 1.25s step-end infinite }
+.lw-chain { list-style:none; margin:0; padding:0 }
+.lw-step {
+  display:grid; grid-template-rows:1fr;
+  position:relative;
+  animation:lw-reveal .35s var(--ease) calc(var(--index) * 135ms) backwards;
+}
+.lw-step:not(:last-child)::before {
+  content:''; position:absolute; top:19px; bottom:-6px; left:6px; width:1px;
+  background:currentColor; opacity:.23;
+}
+.lw-step-name { gap:9px; min-height:26px; border-radius:4px }
+button.lw-step-name { cursor:pointer }
+button.lw-step-name:hover .lw-twist { opacity:1 }
+.lw-node { display:inline-block; flex:none; width:7px; height:7px; margin:0 3px; border-radius:50%; background:currentColor }
+.lw-step[data-state=working] .lw-node { background:var(--lw-clay,#d97757); animation:lw-pulse .92s ease-in-out infinite alternate }
+.lw-step[data-state=error] .lw-node { background:#c34e2e }
+.lw-result, .lw-detail { font: .88em/1.55 var(--lw-mono,monospace); margin:0 0 10px 22px; overflow-wrap:anywhere }
+.lw-result { color:color-mix(in srgb,currentColor 78%,transparent) }
+.lw-detail { padding:7px 10px; border-radius:5px; background:color-mix(in srgb,currentColor 7%,transparent) }
+.lw-step:last-child .lw-result { margin-bottom:0 }
+.lw-step:last-child .lw-detail { margin-top:10px }
+@keyframes lw-unfold { from { transform:translateY(-3px); opacity:0 } }
+@keyframes lw-reveal {
+  0% { grid-template-rows:0fr; transform:translateY(-3px); opacity:0 }
+  100% { grid-template-rows:1fr; transform:none; opacity:1 }
+}
+@keyframes lw-blink { 0%,100% { opacity:1 } 55% { opacity:.12 } }
+@keyframes lw-pulse { from { opacity:.36 } to { opacity:1 } }
+@media(prefers-reduced-motion:reduce) {
+  .lw-tree *, .lw-chain *, .lw-pixels * { animation:none !important; transition:none !important }
+}
