@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import hljs from 'highlight.js/lib/core'
 import typescript from 'highlight.js/lib/languages/typescript'
 import css from 'highlight.js/lib/languages/css'
@@ -22,10 +22,19 @@ export function Syntax({path,text}:{path:string;text:string}) {
   return syntax?<code dangerouslySetInnerHTML={{__html:syntax}}/>:<code>{text}</code>
 }
 
-export default function Document({path,text}:{path:string;text:string}) {
+type ReaderProps = {path:string;text:string;positions:Map<string,ScrollToOptions>}
+export default function Document({path,text,positions}:ReaderProps) {
+  const reader=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    const saved=positions.get(path)
+    if(saved) reader.current?.scrollTo(saved)
+  },[path,positions])
   const lines=text.trimEnd().split('\n').length
   return <div className="file-reader">
-    <div className="reader-code" tabIndex={0} role="region" aria-label={'Source of '+path}>
+    <div className="reader-code" tabIndex={0} role="region" aria-label={'Source of '+path}
+      ref={reader} onScroll={({currentTarget: el})=>{
+        if(el.clientWidth) positions.set(path,{top:el.scrollTop,left:el.scrollLeft})
+      }}>
       <div className="line-numbers" aria-hidden="true">{Array.from({length:lines},(_,i)=>i+1).join('\n')}</div>
       <pre><Syntax path={path} text={text}/></pre>
     </div>

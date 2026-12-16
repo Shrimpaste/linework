@@ -122,7 +122,7 @@ export function Picker<T extends string|number>({label,value,onChange,options,cl
       onKeyDown={keyboard} onClick={()=>open?toggle(false):reveal(Math.max(0,selected))}>
       {children ?? <><span>{current?.label??label}</span><Icon name="down" size={14} className="lw-twist"/></>}
     </button>
-    {inline ? <div className="lw-picker-slot" inert={!open} data-open={open}>
+    {inline ? <div className="lw-picker-slot" inert={!open} aria-hidden={!open} data-open={open}>
       <div className="lw-picker-cut">{list}</div>
     </div> : open && list}
   </>

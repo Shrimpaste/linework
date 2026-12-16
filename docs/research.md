@@ -31,6 +31,21 @@
 | [Introducing Claude 3.7 Sonnet](https://launchcuts.app/films/anthropic/claude-3-7-sonnet) · [产品发布](https://www.anthropic.com/news/claude-3-7-sonnet) | 取样前 12 秒及随后的界面。约 7–11 秒，镜头集中到选项的一行、勾、发送键。其余区域压低对比度。 | 选中时先给落点和短笔画。选项和背景保持稳定，减少无关运动。 |
 | [Introducing Claude Design](https://www.youtube.com/watch?v=t_LBECIQQqs) · [分镜版本](https://launchcuts.app/films/anthropic/claude-design) · [发布页](https://www.anthropic.com/news/claude-design-anthropic-labs) | 片头每 0.28 秒取样。约 0.7 秒悬停出现柔和底色，约 1.5–2.5 秒控件原位展开成输入面板。后续镜头放大滑杆、开关和按钮分别演示。 | 提供原位试玩、参数调节和放大查看。焦点是用户正在动的那一个控件。 |
 
-## 04　这次的原创选择
+## 04　文件、工具调用与终端
+
+| 观察位置 | 画面和顺序 | 在组件里的处理 |
+| --- | --- | --- |
+| [Claude Code 产品页](https://claude.com/product/claude-code) 的桌面与终端示例 | 桌面视图有浅色的固定项和最近列表，阅读结果、文件和差异标志在同一列上接续。终端示例用深炭底、暖色提示符和灰色的树枝字符对齐输出。 | Source 的文件树浅、控制台深。文件和内容共享一个工作区。输入条和输出用等宽字，彩色只落在少数提示符与节点上。 |
+| [Cowork](https://claude.com/product/cowork) 的[产品演示](https://assets.claude.com/0d948b3a3dbf8e9669c90f8a669af1be99dd2fa0.webm) | 从约 1.7 秒到 3.7 秒每 0.1 秒取样。新增工具名和结果按竖线向下接续，再露出进度区。整个画布没有随每一步跳动。后续镜头能看到点阵转场。 | 连接线分段长出，活动列表按顺序展开。真实工作完成后才给出结果。动效只控制出现顺序。Layers 只在进入和展开时错开各行，点选同级笔画不触发整列重排。 |
+| [The making of Claude Code](https://www.anthropic.com/features/making-of-claude-code) | 标题有放大的像素块，内文缩回等宽字，章节标记沿侧边排列。 | 编写五列七行的点阵字形，限用于短标题。源代码单独选用 JetBrains Mono。UI 不拿像素字排长文。 |
+| [桌面版设计文章](https://claude.com/resources/articles/claude-code-desktop-redesign) 和[差异面板](https://claude.com/changelog/claude-code-diff-panel) | 一处查看文件和结果，另一处保留工作上下文。 | 用同一份组件压缩包建立树和代码阅读区。预览打开后仍能操作控件、查文件、折起窗口。 |
+
+## 05　这次的原创选择
 
 项目名、图案、曲线坐标、颜色搭配、帧率档位、轮廓扰动和每种控件的反馈均为本项目设计。沸腾线指同一笔画在不同帧里被轻微重画。全局重描可以关闭，控件仍可使用。页面静音。研究截图和取样帧不随项目分发。
+
+- 首页保留握笔的静止构图，取消点击重播。色面有静态颗粒，线条有细微的边缘和笔压差。手掌与笔尖没有整体位移。
+- 用同一版心对照了 Clay、Pine 和 Indigo。Clay 下连续黑线在暖色块上依然清晰，最后采用这一版作为默认。另两版可以用页眉的色样切换。
+- 把同一张握笔图拆成九层。Studio 的树逐级展示笔画或曲线段。墨线和像素视图读取相同路径，分隔线只改变裁切范围。工作过程里可以选择、修改、暂停、检查与导出。
+- 这次重描使用五个姿态、十步循环，默认每秒八步。位移沿曲线法线发生，笔压和轮廓有各自的变化。图层行的间隔约 39 毫秒，窗口伸缩约 235 或 320 毫秒。这些数字是项目实现参数，来自本地交互试验。
+- 窄屏主导航沿正文展开。文件列表以左栏为边界，帧率菜单与读数对齐。保留纸面色、一个勾和稳定的文字位置，避免反复用边框强调选择。

@@ -12,6 +12,8 @@ import { PaletteMenu } from './PaletteMenu'
 import { Studio } from './studio/Studio'
 import { Copy } from './Copy'
 import { About } from './About'
+import { kitUrl } from './kitUrl'
+import { pages, useNavigation } from './navigation'
 const Source=lazy(()=>import('./source/Source'))
 const Syntax=lazy(()=>import('./source/Document').then(m=>({default:m.Syntax})))
 
@@ -82,15 +84,8 @@ function Gallery({active}:{active:boolean}) {
   </main>
 }
 
-const pages = { components:'Components',studio:'Studio',source:'Source',about:'About' }
-function route() {
-  const [page,...rest]=location.hash.slice(1).split('/')
-  return {page:page==='playground'?'studio':Object.hasOwn(pages,page)?page:'components',path:rest.join('/')}
-}
-
 export function App() {
-  const [{page,path},setPage] = useState(route)
-  const [visitedStudio,visitStudio] = useState(page==='studio')
+  const {page,studio,source}=useNavigation()
   const [palette,changePalette] = useState(getPalette)
   const [fps,change] = useState(8)
   const systemReduced = useReducedMotion()
@@ -124,26 +119,16 @@ export function App() {
       large.removeEventListener('change',close)
     }
   },[menu])
+  useEffect(()=>setMenu(false),[page])
   useEffect(() => {
-    const hash = () => {
-      const next=route()
-      setPage(next)
-      if(next.page==='studio')visitStudio(true)
-      setMenu(false)
-      if (page!==route().page) window.scrollTo(0,0)
-    }
     const navigate = () => {
       const value = getPalette()
       changePalette(value)
       setPalette(value)
     }
-    window.addEventListener('hashchange',hash)
     window.addEventListener('popstate',navigate)
-    return () => {
-      window.removeEventListener('hashchange',hash)
-      window.removeEventListener('popstate',navigate)
-    }
-  },[page])
+    return () => window.removeEventListener('popstate',navigate)
+  },[])
   return <MotionContext.Provider value={{running,fps,toggle:()=>setMotion(!running),change}}>
     <LineworkProvider fps={fps} running={running}>
       <PrintGrain />
@@ -160,7 +145,7 @@ export function App() {
           </div>
           <div className="head-actions">
           <PaletteMenu value={palette} change={changePalette}/>
-          <a href="./linework.zip" className="solid download" download="linework.zip"><Icon name="download" size={17}/>Download kit</a>
+          <a href={kitUrl()} className="solid download" download="linework.zip"><Icon name="download" size={17}/>Download kit</a>
           <button ref={menuButton} className="menu" onClick={ev=>{
             setMenu(!menu)
             if (!menu && !ev.detail) requestAnimationFrame(()=>header.current?.querySelector<HTMLElement>('nav a')?.focus({preventScroll:true}))
@@ -172,8 +157,10 @@ export function App() {
           </div>
         </header>
         <div hidden={page!=='components'}><Gallery active={page==='components'}/></div>
-        {visitedStudio && <div hidden={page!=='studio'}><Studio active={page==='studio'} theme={palette}/></div>}
-        {page==='source' && <Suspense fallback={<main aria-busy="true" className="loading-kit">Opening source…</main>}><Source path={path}/></Suspense>}
+        {studio && <div hidden={page!=='studio'}><Studio active={page==='studio'} theme={palette}/></div>}
+        {source!==undefined && <div hidden={page!=='source'}>
+          <Suspense fallback={<main aria-busy="true" className="loading-kit">Opening source…</main>}><Source path={source}/></Suspense>
+        </div>}
         {page==='about' && <About/>}
         <footer><a href="#components" className="brand" onClick={()=>window.scrollTo(0,0)}><Mark/>Linework</a>
           <button className="text-button" onClick={()=>window.scrollTo({top:0,behavior:systemReduced?'instant':'smooth'})}>

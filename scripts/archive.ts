@@ -25,7 +25,7 @@ function bundle() {
   config.compilerOptions.types = ['vite/client']
   config.include = ['src']
   add('tsconfig.json',JSON.stringify(config,null,2))
-  add('index.html','<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Linework</title></head><body style="margin:0"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>')
+  add('index.html','<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Linework</title></head><body style="margin:0"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>')
   add('src/main.tsx',`import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LineworkProvider, SkySwitch, SendButton, SpringSlider } from './kit'

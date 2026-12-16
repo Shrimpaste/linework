@@ -27,7 +27,7 @@ export function Copy({text,label='Copy'}:{text:string;label?:string}) {
     const timeout=setTimeout(()=>setStatus(''),1800)
     return ()=>clearTimeout(timeout)
   },[status])
-  return <button type="button" className="text-button copy" onClick={async()=>{
+  return <button type="button" className="text-button copy" aria-label={status||label} onClick={async()=>{
     try { await writeCopy(text); setStatus('Copied') }
     catch { setStatus('Copy failed') }
   }}>

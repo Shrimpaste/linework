@@ -29,9 +29,9 @@ const coords = (e:PointerEvent<SVGSVGElement>):Point => {
 
 type Drag = { id:number; points:Point[]; layer?:Layer; vertex?:Vertex; last?:Layer }
 
-function Points({path,index,part}:{path:Stroke;index:number;part?:Part}) {
-  const { handles } = readCurve(path.d)
+const Points=memo(function Points({path,index,part}:{path:Stroke;index:number;part?:Part}) {
   if(part && part.path!==index) return null
+  const { handles } = readCurve(path.d)
   const visible=(i:number)=>!part || (i>=part.from && i<=part.to)
   return <g className="control-lines">
     <path d={part?.d??path.d} fill="none" className={part?'spine partial':'spine'} vectorEffect="non-scaling-stroke"/>
@@ -43,14 +43,14 @@ function Points({path,index,part}:{path:Stroke;index:number;part?:Part}) {
         <circle r="9" className="touch-target"/>
       </g>)}
   </g>
-}
+})
 
 export const Art = memo(function Art({model,theme,frame,size,grid=false,isolate,grain=true}: {
   model:Render;theme:Palette;frame:number;size:number;grid?:boolean;isolate?:string;grain?:boolean
 }) {
   if (grid) return <g shapeRendering="crispEdges">
     <rect width="720" height="420" fill="var(--coal)"/>
-    {model.pixels(frame,theme,size).map(p=><path key={p.color} d={p.d} fill={onDark(p.color,theme)}/>)}
+    {model.pixels(frame,size).map(p=><path key={p.color} d={p.d} fill={onDark(p.color,theme)}/>)}
   </g>
   return <g>
     {model.frame(frame).map((p,i)=><g key={i} opacity={isolate && p.name!==isolate ? .15 : 1}>

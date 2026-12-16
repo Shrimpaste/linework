@@ -21,7 +21,7 @@ function Preview({index,change,open,close}:{
         <Plate key={item.id} item={item}/>
         <div className="preview-controls">
           <button className="quiet-icon" aria-label="Previous component" onClick={()=>show(-1)}><Icon name="back" size={16}/></button>
-          <button className="text-button" aria-label={'Open '+item.id+' example'} onClick={()=>open(examplePath(item.id))}>
+          <button className="text-button" aria-label={'Open '+item.name+' example'} onClick={()=>open(examplePath(item.id))}>
             <Icon name="code" size={17}/>{item.name}
           </button>
           <button className="quiet-icon" aria-label="Next component" onClick={()=>show(1)}><Icon name="arrow" size={16}/></button>
@@ -36,6 +36,7 @@ function Workspace({kit,path,inspect}:{kit:Bundle;path:string;inspect:()=>Promis
   const [files,expand]=useState(()=>!narrow())
   const [preview,show]=useState<number|undefined>(()=>path || innerWidth<1030?undefined:1)
   const toggle=useRef<HTMLButtonElement>(null)
+  const positions=useRef(new Map<string,ScrollToOptions>())
   const source=kit.files.get(path)
   const sample=useMemo(()=>catalog.findIndex(e=>examplePath(e.id)===path),[path])
   const terminal=!path
@@ -72,7 +73,7 @@ function Workspace({kit,path,inspect}:{kit:Bundle;path:string;inspect:()=>Promis
       <button type="button" className="text-button tree-toggle-button" ref={toggle} onClick={()=>expand(!files)}
         aria-expanded={files} aria-controls="source-tree"><Icon name="panel" size={17}/>Files</button>
       <span className="sep"/>
-      <button type="button" className="terminal-tab" aria-pressed={terminal} title="Console" onClick={()=>open('')}>
+      <button type="button" className="terminal-tab" aria-pressed={terminal} aria-label="Console" title="Console" onClick={()=>open('')}>
         <Icon name="terminal" size={17}/><span>Console</span>
       </button>
       {!terminal && <button className="file-tab" onClick={()=>open('')} aria-label={'Close '+path}>
@@ -87,7 +88,7 @@ function Workspace({kit,path,inspect}:{kit:Bundle;path:string;inspect:()=>Promis
       </div>
     </div>
     <div className="source-panes">
-      <div className="file-fold" inert={!files}>
+      <div className="file-fold" inert={!files} aria-hidden={!files}>
         <aside className="file-rail" aria-label="Package files" id="source-tree">
           <div className="files-scroll">
             <FileTree paths={kit.paths} value={path} onOpen={open} defaultOpen={['src','src/kit']} label="linework.zip"/>
@@ -102,7 +103,7 @@ function Workspace({kit,path,inspect}:{kit:Bundle;path:string;inspect:()=>Promis
         {!terminal && (source===undefined ? <div className="file-error">
           File not found. <button onClick={()=>open('')}>Return to console</button>
         </div>:<Suspense fallback={<div className="file-error">Opening file…</div>}>
-          <Document key={path} path={path} text={source}/>
+          <Document key={path} path={path} text={source} positions={positions.current}/>
         </Suspense>)}
         {preview!==undefined && <Preview index={preview} change={show} close={()=>show(undefined)} open={open}/>}
       </div>

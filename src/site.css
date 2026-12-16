@@ -22,6 +22,7 @@
   --paper: #faf9f5;
   --ink: #191917;
   --accent: #c55d3c;
+  --accent-text: color-mix(in srgb,var(--accent) 84%,var(--ink));
   --signal: #d97757;
   --light: #eda385;
   --muted: #605e58;
@@ -67,7 +68,7 @@ h1,h2,p { margin:0 }
 nav { display:flex; gap:32px; align-items:center; font-size:15px; font-weight:510 }
 nav a,nav button { position:relative; padding:10px 0 }
 nav :is(a,button) > span { position:relative }
-nav a:hover,nav button:hover { color:var(--accent) }
+nav a:hover,nav button:hover { color:var(--accent-text) }
 .underline { width:106%; position:absolute; top:calc(100% - 13px); left:-3%; color:var(--accent); pointer-events:none; overflow:visible }
 nav .underline { height:10px; top:calc(100% - 1px); width:105% }
 .solid {
@@ -255,7 +256,7 @@ code { font:400 13.5px/1.66 var(--code); font-variant-ligatures:none; tab-size:2
   nav a:last-child { border-bottom:1px solid var(--rule) }
   nav :is(a,button)::before { content:counter(links,decimal-leading-zero); color:var(--muted); font:12px var(--mono); letter-spacing:0 }
   nav [aria-current=page] { color:var(--ink) }
-  nav [aria-current=page]::before { color:var(--accent) }
+  nav [aria-current=page]::before { color:var(--accent-text) }
   nav .underline { top:94%; height:8px }
   nav :focus-visible { outline-offset:-2px }
   [data-open=true] > .nav-shelf nav > * {

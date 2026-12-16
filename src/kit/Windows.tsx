@@ -188,6 +188,6 @@ export function FloatingWindow({ title, children, onClose, width = 330, initialP
       </button>
       {onClose && <button type="button" aria-label="Close window" onClick={onClose}><Icon name="close" size={15}/></button>}
     </div>
-    <div className="lw-window-content" id={contentId} inert={minimized}>{children}</div>
+    <div className="lw-window-content" id={contentId} inert={minimized} aria-hidden={minimized}>{children}</div>
   </div>
 }

@@ -81,7 +81,8 @@ export function Studio({theme,active}:{theme:Palette;active:boolean}) {
   const part=useMemo(()=>selected && child!==undefined?parts(selected)[child]:undefined,[selected,child])
   const pen=tool==='Pen'
   const original=current.layers.find(l=>l.name===current.selection)
-  const model=useMemo(()=>render(layers,strength),[layers,strength])
+  const saved=useMemo(()=>render(current.layers,strength),[current.layers,strength])
+  const model=useMemo(()=>draft ? render(layers,strength) : saved,[layers,strength,draft,saved])
   const {frame,running,seek,toggle,fps}=usePlayback(active)
   const hasArt=layers.some(l=>!l.hidden)
   function save(update:(history:History)=>History) {
@@ -225,7 +226,7 @@ export function Studio({theme,active}:{theme:Palette;active:boolean}) {
           <div className="filmstrip">
             <Action icon={running?'pause':'play'} label={running?'Pause frames':'Play frames'} press={toggle}/>
             <FrameStrip value={running?-1:frame} count={5} onChange={seek} renderFrame={n=>
-              <Sketch viewBox="0 0 720 420"><Art {...{model,theme,size}} frame={n} grain={false} /></Sketch>}/>
+              <Sketch viewBox="0 0 720 420"><Art model={saved} theme={theme} size={size} frame={n} grain={false} /></Sketch>}/>
             <span className="fps-readout">{fps} fps</span>
           </div>
         </div>

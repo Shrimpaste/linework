@@ -11,7 +11,7 @@
 .terminal-tab,.file-tab,.source-actions { display:flex; align-items:center; gap:8px; height:36px }
 .terminal-tab[aria-pressed=true] svg { color:var(--accent) }
 .file-tab { gap:0; font:13px var(--code)!important; min-width:0 }
-.file-tab .file-prefix { color:var(--muted); opacity:.84; min-width:max-content }
+.file-tab .file-prefix { color:var(--muted); min-width:max-content }
 .file-tab span:last-of-type { white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--ink) }
 .file-tab svg { margin-left:10px }
 .source-actions { margin-left:auto; gap:18px; flex:none }
@@ -23,7 +23,9 @@
 .source-workspace[data-files=true] .file-fold { opacity:1; transition-duration:.32s }
 .file-rail { width:var(--w); display:flex; flex-direction:column; height:100%; color:var(--ink) }
 .files-scroll { padding:12px 8px; flex:1; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--edge) transparent }
-.file-rail .lw-tree-row { height:30px; font:13px/1.4 var(--code) }
+.file-rail .lw-tree-row { height:30px; font:12.5px/1.4 var(--code); gap:5px }
+.file-rail .lw-guide { margin-left:12px; padding-left:2px }
+.file-rail .lw-spacer { width:9px }
 .file-rail .lw-tree-row svg:not(.lw-twist) { opacity:.54 }
 .file-rail .lw-tree-row[aria-selected=true] svg { opacity:1 }
 .file-rail .lw-tree-row[aria-selected=true] { background:color-mix(in srgb,var(--signal) 17%,transparent) }
@@ -83,7 +85,7 @@
 .preview-panel .plate { border-radius:0; height:auto; min-height:195px; padding:0 6%; flex:1 }
 .preview-controls { display:flex; align-items:center; min-height:43px; justify-content:space-between; padding:0 7px; flex:none }
 .preview-controls .text-button { font-size:13px; color:var(--ink) }
-.preview-controls .text-button:hover { color:var(--accent) }
+.preview-controls .text-button:hover { color:var(--accent-text) }
 .preview-controls .quiet-icon { width:30px; height:30px }
 .reader-code { display:flex; align-items:flex-start; padding:20px 0 28px; scrollbar-width:thin; position:relative }
 .reader-code pre,.reader-code code,.reader-code .line-numbers { background:none; color:var(--paper); font:13.5px/1.77 var(--code); font-variant-ligatures:none; white-space:pre; margin:0 }
@@ -99,7 +101,7 @@
 .file-error { font:13px var(--code); color:var(--dim); padding:30px }
 .file-error button { color:var(--light) }
 @media(max-width:1160px) {
-  .source-workspace { --w:212px }
+  .source-workspace { --w:224px }
   .file-rail .lw-tree-row { gap:5px; font-size:12px; padding-inline:5px }
   .file-rail .lw-guide { margin-left:10px }
   .source-window { inset:16px }

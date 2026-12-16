@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Picker } from './Picker'
-import { Ink, Paper, Sketch } from './Ink'
+import { Ink, Paper, Sketch, useReducedMotion } from './Ink'
 import { oval, smoothPath } from './pen'
 import type { Point } from './pen'
 
@@ -33,11 +33,13 @@ function petals(n: number) {
 }
 const rosette = petals(10)
 
-export function Rosette({ label = 'Loading', paused = false }: { label?: string; paused?: boolean }) {
-  return <span role="status" aria-label={label} className="lw lw-loading" data-paused={paused}>
+export function Rosette({ label = 'Loading', paused }: { label?: string; paused?: boolean }) {
+  const reduced=useReducedMotion()
+  const still=paused??reduced
+  return <span role="status" aria-label={label} className="lw lw-loading" data-paused={still}>
     <Sketch viewBox="0 0 120 120">
-      <Ink d={rosette} seed={5} width={3.9} />
-      <Paper d={oval(60,60,7.5,8)} color="currentColor" />
+      <Ink d={rosette} seed={5} width={3.9} still={still}/>
+      <Paper d={oval(60,60,7.5,8)} color="currentColor" still={still}/>
     </Sketch>
   </span>
 }

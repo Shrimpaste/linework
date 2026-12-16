@@ -9,7 +9,7 @@
 .about-text p { font-size:18px; line-height:1.55; margin-bottom:16px; letter-spacing:-.012em }
 .about-text p:last-child { margin-bottom:0 }
 .about-text p a { text-decoration:underline; text-decoration-color:var(--accent); text-underline-offset:3px }
-.about-text a:hover { color:var(--accent) }
+.about-text a:hover { color:var(--accent-text) }
 .about-text .motion-controls { justify-content:start }
 .about-command { position:relative; margin:20px 0 }
 .about-command pre { padding:20px 22px; background:var(--coal); color:var(--paper); border-radius:7px }

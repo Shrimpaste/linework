@@ -30,7 +30,7 @@ export function PaletteMenu({ value, change }: { value: Palette; change: (key:Pa
     try { localStorage.setItem('linework-palette', name) } catch { /* Optional. */ }
     const url = new URL(location.href)
     url.searchParams.set('ink',name)
-    window.history.replaceState(null,'',url)
+    window.history.replaceState(window.history.state,'',url)
     show(false)
     trigger.current?.focus({preventScroll:true})
   }

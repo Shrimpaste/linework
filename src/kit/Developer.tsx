@@ -89,9 +89,30 @@ export function FileTree({ paths, value, onOpen, defaultOpen = [], label = 'File
       ancestors.push(parent)
       parent = seen.get(parent)?.parent
     }
-    setOpen(old => new Set([...old,...ancestors]))
+    setOpen(old => ancestors.every(p=>old.has(p)) ? old : new Set([...old,...ancestors]))
     setCursor(value)
   }, [value,seen])
+  useEffect(()=>{
+    if(!value) return
+    // Only scroll the nearest file rail, never the outer document.
+    const row=refs.current.get(value)
+    if(!row) return
+    const reveal=()=>{
+      let rail=row.parentElement
+      while(rail && !/^(auto|scroll)$/.test(getComputedStyle(rail).overflowY)) rail=rail.parentElement
+      if(!rail || !row.offsetWidth) return
+      const rect=row.getBoundingClientRect(), box=rail.getBoundingClientRect()
+      if(rect.bottom>box.bottom) rail.scrollTop+=rect.bottom-box.bottom+5
+      else if(rect.top<box.top) rail.scrollTop-=box.top-rect.top+5
+    }
+    // The ancestor folders may still be sliding open.
+    const observer=new ResizeObserver(reveal)
+    for(let n=row.parentElement;n && !n.matches('.lw-tree');n=n.parentElement) {
+      if(n.matches('.lw-children')) observer.observe(n)
+    }
+    reveal()
+    return ()=>observer.disconnect()
+  },[value])
 
   const visible: TreeNode[] = []
   function visit(items:TreeNode[]) {
@@ -148,7 +169,7 @@ export function FileTree({ paths, value, onOpen, defaultOpen = [], label = 'File
           <Icon size={16} name={n.children ? 'folder' : 'file'}/>
           <span>{n.name}</span>
         </button>
-        {n.children && <div className="lw-children" role="group" data-open={unfolded} inert={!unfolded}>
+        {n.children && <div className="lw-children" role="group" data-open={unfolded} inert={!unfolded} aria-hidden={!unfolded}>
           <div className="lw-cut"><div className="lw-guide" role="none">{render(n.children,level+1)}</div></div>
         </div>}
       </div>
@@ -177,7 +198,7 @@ function StepRow({ step, index }: { step: ToolStep; index:number }) {
       {step.detail ? <button type="button" className="lw-step-name" onClick={()=>setShow(!show)}
         aria-expanded={show} aria-controls={id}>{body}</button> : <div className="lw-step-name">{body}</div>}
       {step.result && <div className="lw-result">{step.result}</div>}
-      {step.detail && <div id={id} className="lw-children" data-open={show} inert={!show}>
+      {step.detail && <div id={id} className="lw-children" data-open={show} inert={!show} aria-hidden={!show}>
         <div className="lw-cut"><div className="lw-detail">{step.detail}</div></div>
       </div>}
     </div>

@@ -158,7 +158,7 @@
 .filmstrip .lw-frames { flex:0 1 352px; gap:8px }
 .filmstrip .lw-frames label { padding:3px 2px 4px; gap:1px; border:1px solid #21180b12; background-color:var(--paper) }
 .filmstrip .lw-frames label:hover { border-color:#21180b70 }
-.filmstrip .lw-frames label[data-selected=true] { border-color:var(--accent); color:var(--accent) }
+.filmstrip .lw-frames label[data-selected=true] { border-color:var(--accent); color:var(--accent-text) }
 .filmstrip .lw-frames span { font-size:10px }
 .filmstrip .studio-action { color:var(--ink); border-radius:50%; width:34px; height:34px; background:var(--mat) }
 .filmstrip .studio-action:hover { background:var(--ink); color:var(--paper) }

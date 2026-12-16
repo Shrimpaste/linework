@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Heart, Progress, Rating, Rosette, Segments, SendButton, SkySwitch, SpringSlider, Stepper, SwatchSelect, TextField, TickBox } from './kit'
 import { Icon } from './kit/icons'
@@ -59,10 +59,11 @@ function ProgressExample() {
 }
 function SpinnerExample() {
   const { running } = useMotion()
-  const [paused,set] = useState(false)
+  const [paused,set] = useState(!running)
+  useEffect(()=>set(!running),[running])
   return <button type="button" className="spin-demo" aria-label={paused ? 'Resume spinner' : 'Pause spinner'}
     aria-pressed={paused} onClick={() => set(!paused)}>
-    <Rosette paused={!running || paused} />
+    <Rosette paused={paused} />
     <span><Icon name={paused ? 'play':'pause'} size={16}/></span>
   </button>
 }

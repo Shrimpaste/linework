@@ -4,6 +4,7 @@ import { MotionControls } from './motion'
 import { studies } from './studies'
 import { catalog } from './catalog'
 import { Copy } from './Copy'
+import { kitUrl } from './kitUrl'
 import './about.css'
 
 const references=[
@@ -40,7 +41,7 @@ export function About() {
     <section className="about-row">
       <h2>Using the kit</h2>
       <div className="about-text">
-        <p>Unzip <a href="./linework.zip" download="linework.zip">linework.zip</a> and open a terminal in the parent folder. Use Node.js 22.12 or later.</p>
+        <p>Unzip <a href={kitUrl()} download="linework.zip">linework.zip</a> and open a terminal in the parent folder. Use Node.js 22.12 or later.</p>
         <div className="about-command"><pre><code>{commands}</code></pre><Copy text={commands}/></div>
         <p>For an existing project, copy <a href="#source/src/kit/index.ts"><code>src/kit</code></a> into your React app. Each component has a TypeScript example in <a href="#source">Source</a>.</p>
       </div>

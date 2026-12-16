@@ -91,7 +91,7 @@ function Branch({l,index,active,hovered,choose,isolate,change,child}:BranchProps
       <Action icon={l.hidden?'hidden':'eye'} label={(l.hidden?'Show ':'Hide ')+l.name}
         press={()=>{isolate();change({...l,hidden:!l.hidden})}}/>
     </div>
-    <div className="layer-children" id={id} data-open={expanded} inert={!expanded} onTransitionEnd={ev=>{
+    <div className="layer-children" id={id} data-open={expanded} inert={!expanded} aria-hidden={!expanded} onTransitionEnd={ev=>{
       if (ev.target!==ev.currentTarget || ev.propertyName!=='grid-template-rows') return
       if(!expanded) { setLast([]);return }
       const scroller=folder.current?.closest('.layer-list')
@@ -121,7 +121,7 @@ export function Layers({layers,selected,hover,choose,change,isolate,reset,pristi
       </button>
     </h2>
     <div className="layer-list">
-      <div className="tree-reveal" id={id} data-open={open} inert={!open}>
+      <div className="tree-reveal" id={id} data-open={open} inert={!open} aria-hidden={!open}>
         <div className="layer-cut">
           {layers.length ? [...layers].reverse().map((l,index)=>
             <Branch key={l.name} {...{l,index,choose,change,isolate,child}} active={selected===l} hovered={hover===l.name}/>

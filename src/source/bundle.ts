@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate'
+import { kitUrl } from '../kitUrl.ts'
 
 export const sizeOf=(bytes:number)=>bytes<1024?bytes+' B':(bytes/1024).toFixed(1)+' KiB'
 export const normalize=(word:string)=>word.trim().toLowerCase().replace(/\s+/g,'')
@@ -7,7 +8,7 @@ export const examplePath=(id:string)=>'src/examples/'+id+'.tsx'
 /** The viewer and the download button use the same archive. Never read a
  * path supplied by the console from the browser, disk or dev server. */
 export async function readKit(signal?:AbortSignal) {
-  const res=await fetch('./linework.zip',{signal,cache:'no-store'})
+  const res=await fetch(kitUrl(),{signal,cache:'no-store'})
   if (!res.ok) throw Error('Could not open the kit.')
   const data=await res.arrayBuffer()
   const contents=unzipSync(new Uint8Array(data))
