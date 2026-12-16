@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react'
 import { Ink, Paper, Sketch } from './kit/Ink'
 import { oval } from './kit/pen'
 
@@ -15,21 +14,15 @@ export function Underline({ short = false }: { short?: boolean }) {
 }
 
 const circle = 'M56 178C56 112 102 53 179 50C247 46 297 92 300 156C304 221 250 285 191 286C116 289 56 247 56 178Z'
-const loops = 'M9 266C66 277 157 205 120 182C83 159 53 268 143 235C242 199 271 60 200 94C142 122 97 291 226 227C272 204 294 243 267 257'
+const loops = 'M9 266C66 277 157 205 120 182C83 159 53 268 143 235C242 199 271 60 200 94C142 122 97 291 218 230C251 213 236 258 265 257'
 const paper = '#faf9f5'
-const indexFinger = 'M577 187 C541 176 522 131 482 117 C454 108 406 98 381 99 C369 100 362 102 353 111 L317 151 C296 176 318 193 340 178 L374 148 L409 161'
+const indexFinger = 'M577 187 C541 176 522 131 482 117 C454 108 406 92 377 96 C364 98 357 102 346 113 L309 151 C290 171 309 195 332 177 L374 142 L409 161'
 const palm = 'M359 191 C342 198 330 213 341 225 C349 236 369 230 377 223 C365 235 371 255 393 252 C391 268 403 278 420 279 C445 281 459 273 478 278 Q499 284 525 310'
 const thumb = 'M463 212 Q442 199 428 181 C411 159 392 142 375 155 C355 169 380 197 397 215 C412 232 415 248 432 254'
 
 export function Artwork() {
-  const ref = useRef<HTMLButtonElement>(null)
-  const [replay, setReplay] = useState(0)
-  const animate = () => {
-    if (ref.current?.getAnimations({ subtree:true }).some(x => x.playState === 'running')) return
-    setReplay(v => v + 1)
-  }
-  return <button ref={ref} className="artwork" aria-label="Redraw illustration" onClick={animate}>
-    <Sketch key={replay} viewBox="0 0 604 348" className={replay ? 'redrawing' : ''}>
+  return <div className="artwork" aria-hidden="true">
+    <Sketch viewBox="0 0 604 348">
       <Paper d={circle} color="var(--clay)" width={7} roughness={.74} seed={6} />
       <path d={circle} fill="url(#print)" />
       <g className="flecks">
@@ -37,11 +30,9 @@ export function Artwork() {
         <Paper d="M274 40 Q295 40 300 20 Q299 39 314 45 Q296 45 291 64 Q291 46 274 40Z" roughness={.54} />
         <Ink d="M563 114 L581 98 M573 136 Q582 133 596 135" width={5.8} seed={16} />
       </g>
-      <g className="drawn-loop">
-        <Ink d={loops} width={7.25} seed={25} taper={.42} />
-      </g>
-      <g className="drawing-hand">
-        <Paper color={paper} d={indexFinger + ' L359 191' + palm.slice(8) + ' L577 187Z'} />
+      <Ink className="drawn-loop" d={loops} width={7.25} seed={25} taper={.42} />
+      <g>
+        <Paper color={paper} d={indexFinger + ' ' + palm.replace('M','L') + ' L577 187Z'} />
         <Ink d={indexFinger} width={7.4} seed={19} />
         <Ink d={palm} width={7} seed={8} />
         <Ink d="M376 224 L392 214 M393 252 Q400 252 409 245" width={6} seed={18} />
@@ -52,10 +43,12 @@ export function Artwork() {
         <Paper color={paper} d={thumb + ' L467 234Z'} />
         <Ink d={thumb} width={7.9} seed={13} />
       </g>
-      <Paper d={oval(331,293,4)} />
-      <Ink d="M350 276 Q363 283 366 295 M309 281L307 297" seed={21} width={5.6} />
+      <g className="flecks">
+        <Paper d={oval(331,293,4)} />
+        <Ink d="M350 276 Q363 283 366 295 M309 281L307 297" seed={21} width={5.6} />
+      </g>
     </Sketch>
-  </button>
+  </div>
 }
 
 /** Granulation is static. Only the contour of the ink moves. */

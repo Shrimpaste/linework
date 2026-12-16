@@ -64,7 +64,7 @@ function Gallery() {
     <section className="hero" aria-labelledby="title">
       <div className="headline">
         <h1 id="title">Hand-drawn <span>UI<Underline /></span></h1>
-        <p>A collection of {catalog.length} interactive React components.</p>
+        <p>{catalog.length} interactive components for React.</p>
         <MotionControls />
       </div>
       <Artwork />
@@ -81,7 +81,7 @@ function Gallery() {
       <div className="grid" key={version}>
         {catalog.map((item,i) => <article key={item.id} hidden={group !== 'All' && group !== item.group} aria-label={item.name}>
           <Plate item={item} />
-          <button className="caption" onClick={()=>setSelected(item)} aria-label={'View ' + item.name + ' code'}>
+          <button className="caption" onClick={()=>setSelected(item)} aria-label={String(i+1).padStart(2,'0') + ' ' + item.name + ' — View code'}>
             <span className="number">{String(i+1).padStart(2,'0')}</span>
             <span>{item.name}</span>
             <Icon name="code" size={20}/>
